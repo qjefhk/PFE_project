@@ -1,0 +1,757 @@
+/* Professional CV Templates Shared Styles */
+
+/* A4 Paper Dimensions */
+.cv-a4-paper {
+  width: 210mm;
+  min-height: 297mm;
+  max-height: 297mm;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== STUDENT TEMPLATE CLASSIC (ATS-Friendly) ===== */
+.student-classic {
+  font-family: 'Segoe UI', 'Arial', sans-serif;
+  color: #1a1a1a;
+  line-height: 1.6;
+  padding: 40px 50px;
+}
+
+.student-classic .cv-header {
+  text-align: center;
+  border-bottom: 2px solid #1a1a1a;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+}
+
+.student-classic .cv-name {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+  color: #1a1a1a;
+}
+
+.student-classic .cv-contact {
+  font-size: 11px;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.student-classic .cv-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.student-classic .cv-section {
+  margin-bottom: 22px;
+}
+
+.student-classic .cv-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  color: #1a1a1a;
+}
+
+.student-classic .cv-summary {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #333;
+  text-align: justify;
+}
+
+.student-classic .cv-entry {
+  margin-bottom: 15px;
+}
+
+.student-classic .cv-entry:last-child {
+  margin-bottom: 0;
+}
+
+.student-classic .cv-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.student-classic .cv-entry-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.student-classic .cv-entry-subtitle {
+  font-size: 11px;
+  color: #555;
+  font-style: italic;
+  margin: 2px 0 0 0;
+}
+
+.student-classic .cv-entry-date {
+  font-size: 10px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.student-classic .cv-entry-description {
+  font-size: 10.5px;
+  color: #444;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.student-classic .cv-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-classic .cv-skill-item {
+  font-size: 10.5px;
+  padding: 3px 10px;
+  background: #f0f0f0;
+  border-radius: 3px;
+  color: #333;
+}
+
+/* ===== STUDENT TEMPLATE MODERN (Two-Column) ===== */
+.student-modern {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  color: #2c3e50;
+  display: flex;
+  min-height: 297mm;
+}
+
+.student-modern .cv-sidebar {
+  width: 70mm;
+  background: #1E3A8A;
+  color: white;
+  padding: 35px 20px;
+}
+
+.student-modern .cv-main {
+  flex: 1;
+  padding: 35px 30px;
+  background: white;
+}
+
+.student-modern .cv-sidebar-name {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+
+.student-modern .cv-sidebar-title {
+  font-size: 11px;
+  opacity: 0.9;
+  margin-bottom: 25px;
+  font-weight: 300;
+}
+
+.student-modern .cv-sidebar-section {
+  margin-bottom: 25px;
+}
+
+.student-modern .cv-sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.student-modern .cv-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  margin-bottom: 10px;
+  word-break: break-word;
+}
+
+.student-modern .cv-contact-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+.student-modern .cv-skill-bar {
+  margin-bottom: 10px;
+}
+
+.student-modern .cv-skill-name {
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.student-modern .cv-skill-progress {
+  height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.student-modern .cv-skill-progress-fill {
+  height: 100%;
+  background: white;
+  border-radius: 2px;
+}
+
+.student-modern .cv-language-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+
+.student-modern .cv-main-section {
+  margin-bottom: 25px;
+}
+
+.student-modern .cv-main-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1E3A8A;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 2px solid #1E3A8A;
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
+
+.student-modern .cv-summary-text {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #444;
+}
+
+.student-modern .cv-entry {
+  margin-bottom: 18px;
+}
+
+.student-modern .cv-entry:last-child {
+  margin-bottom: 0;
+}
+
+.student-modern .cv-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 5px;
+}
+
+.student-modern .cv-entry-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.student-modern .cv-entry-company {
+  font-size: 11px;
+  color: #1E3A8A;
+  font-weight: 500;
+}
+
+.student-modern .cv-entry-date {
+  font-size: 10px;
+  color: #666;
+  background: #f0f4f8;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.student-modern .cv-entry-description {
+  font-size: 10.5px;
+  color: #555;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+
+/* ===== STUDENT TEMPLATE CREATIVE ===== */
+.student-creative {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  color: #333;
+  padding: 0;
+  position: relative;
+}
+
+.student-creative .cv-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 50px;
+  position: relative;
+}
+
+.student-creative .cv-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.student-creative .cv-name {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.student-creative .cv-title {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 5px;
+  font-weight: 300;
+}
+
+.student-creative .cv-contact-info {
+  text-align: right;
+  font-size: 11px;
+}
+
+.student-creative .cv-contact-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.student-creative .cv-body {
+  padding: 35px 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.student-creative .cv-section {
+  margin-bottom: 25px;
+}
+
+.student-creative .cv-section-full {
+  grid-column: 1 / -1;
+}
+
+.student-creative .cv-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #764ba2;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.student-creative .cv-section-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.student-creative .cv-summary {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #555;
+}
+
+.student-creative .cv-entry {
+  margin-bottom: 18px;
+  padding-left: 15px;
+  border-left: 2px solid #e0e0e0;
+}
+
+.student-creative .cv-entry:last-child {
+  margin-bottom: 0;
+}
+
+.student-creative .cv-entry-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 3px 0;
+}
+
+.student-creative .cv-entry-subtitle {
+  font-size: 11px;
+  color: #764ba2;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+
+.student-creative .cv-entry-date {
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 5px;
+}
+
+.student-creative .cv-entry-description {
+  font-size: 10.5px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.student-creative .cv-skills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.student-creative .cv-skill-tag {
+  background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+  color: #764ba2;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* ===== RESEARCH TEMPLATE ACADEMIC (LaTeX-Style) ===== */
+.research-academic {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: #1a1a1a;
+  padding: 40px 50px;
+  line-height: 1.6;
+}
+
+.research-academic .cv-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ccc;
+}
+
+.research-academic .cv-name {
+  font-size: 26px;
+  font-weight: normal;
+  margin: 0 0 12px 0;
+  letter-spacing: 1px;
+}
+
+.research-academic .cv-contact {
+  font-size: 10.5px;
+  color: #444;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.research-academic .cv-section {
+  margin-bottom: 22px;
+}
+
+.research-academic .cv-section-title {
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 5px;
+}
+
+.research-academic .cv-research-interests {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #333;
+}
+
+.research-academic .cv-entry {
+  margin-bottom: 12px;
+  font-size: 10.5px;
+}
+
+.research-academic .cv-publication {
+  text-indent: -20px;
+  padding-left: 20px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.research-academic .cv-publication-authors {
+  color: #444;
+}
+
+.research-academic .cv-publication-title {
+  font-style: italic;
+}
+
+.research-academic .cv-publication-journal {
+  font-weight: bold;
+}
+
+.research-academic .cv-conference {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.research-academic .cv-teaching-entry {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.research-academic .cv-grant-entry {
+  margin-bottom: 10px;
+}
+
+.research-academic .cv-grant-title {
+  font-weight: bold;
+}
+
+.research-academic .cv-grant-details {
+  color: #555;
+}
+
+/* ===== RESEARCH TEMPLATE MODERN ===== */
+.research-modern {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  color: #2c3e50;
+  display: flex;
+  min-height: 297mm;
+}
+
+.research-modern .cv-sidebar {
+  width: 65mm;
+  background: #f8f9fa;
+  padding: 35px 25px;
+  border-right: 1px solid #e9ecef;
+}
+
+.research-modern .cv-main {
+  flex: 1;
+  padding: 35px 35px;
+  background: white;
+}
+
+.research-modern .cv-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+
+.research-modern .cv-title {
+  font-size: 12px;
+  color: #6c757d;
+  margin-bottom: 25px;
+}
+
+.research-modern .cv-sidebar-section {
+  margin-bottom: 25px;
+}
+
+.research-modern .cv-sidebar-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.research-modern .cv-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: #6c757d;
+  margin-bottom: 10px;
+  word-break: break-word;
+}
+
+.research-modern .cv-contact-icon {
+  width: 14px;
+  height: 14px;
+  color: #495057;
+  flex-shrink: 0;
+}
+
+.research-modern .cv-research-interests-box {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #495057;
+}
+
+.research-modern .cv-main-section {
+  margin-bottom: 28px;
+}
+
+.research-modern .cv-main-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.research-modern .cv-section-icon {
+  color: #495057;
+}
+
+.research-modern .cv-entry {
+  margin-bottom: 15px;
+}
+
+.research-modern .cv-entry:last-child {
+  margin-bottom: 0;
+}
+
+.research-modern .cv-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.research-modern .cv-entry-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.research-modern .cv-entry-subtitle {
+  font-size: 10px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.research-modern .cv-entry-date {
+  font-size: 9px;
+  color: #868e96;
+  background: #f8f9fa;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.research-modern .cv-entry-description {
+  font-size: 10px;
+  color: #495057;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.research-modern .cv-publication {
+  margin-bottom: 10px;
+  padding-left: 12px;
+  border-left: 3px solid #dee2e6;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.research-modern .cv-publication-authors {
+  color: #495057;
+}
+
+.research-modern .cv-publication-title {
+  font-style: italic;
+  color: #2c3e50;
+}
+
+.research-modern .cv-publication-journal {
+  font-weight: 600;
+  color: #495057;
+}
+
+.research-modern .cv-conference {
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.research-modern .cv-conference-title {
+  font-weight: 600;
+}
+
+.research-modern .cv-grant-entry {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.research-modern .cv-grant-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.research-modern .cv-grant-title {
+  font-weight: 600;
+  font-size: 10px;
+  color: #2c3e50;
+}
+
+.research-modern .cv-grant-amount {
+  font-size: 9px;
+  color: #28a745;
+  font-weight: 600;
+}
+
+.research-modern .cv-grant-details {
+  font-size: 9px;
+  color: #6c757d;
+}
+
+/* ===== PRINT & PDF STYLES ===== */
+@media print {
+  .cv-a4-paper {
+    box-shadow: none;
+    margin: 0;
+  }
+}
+
+/* ===== PREVIEW CONTAINER ===== */
+.cv-preview-container {
+  background: #f0f0f0;
+  padding: 20px;
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 600px;
+}
+
+.cv-preview-scale {
+  transform-origin: top center;
+  transform: scale(0.65);
+  margin-bottom: -150px;
+}

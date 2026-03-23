@@ -1,0 +1,305 @@
+/* ConseilsPage.css - Based on OffersPage exact CSS */
+.conseils-page {
+  min-height: 100vh;
+  background: #020617;
+  color: white;
+  padding-bottom: 3rem;
+}
+
+.conseils-header {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+  padding: 1.5rem 2rem;
+}
+
+.conseils-header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.conseils-title-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.conseils-icon {
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.conseils-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+}
+
+.conseils-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.btn-publish-conseil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  background: linear-gradient(135deg, #3b82f6, #1e40af);
+  color: white;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-publish-conseil:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+}
+
+.conseils-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.conseils-form-section {
+  background: rgba(30, 41, 59, 0.5);
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.conseils-form-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.conseils-form-section .form-group {
+  margin-bottom: 1rem;
+}
+
+.conseils-form-section label {
+  display: block;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  margin-bottom: 0.35rem;
+}
+
+.conseils-form-section input,
+.conseils-form-section textarea {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-radius: 0.75rem;
+  color: white;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.conseils-form-section input:focus,
+.conseils-form-section textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.conseils-form-section input::placeholder,
+.conseils-form-section textarea::placeholder {
+  color: #64748b;
+}
+
+.conseils-form-section textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 0.75rem;
+  color: #ef4444;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.btn-submit-conseil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  background: linear-gradient(135deg, #3b82f6, #1e40af);
+  color: white;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-submit-conseil:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+}
+
+.btn-submit-conseil:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.conseils-list-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #94a3b8;
+}
+
+.conseils-loading,
+.conseils-error,
+.conseils-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 2rem;
+  color: #94a3b8;
+}
+
+.conseils-error {
+  color: #ef4444;
+}
+
+.conseils-empty p {
+  text-align: center;
+  max-width: 320px;
+}
+
+.conseils-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.conseil-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  overflow: hidden;
+  background: rgba(30, 41, 59, 0.5);
+  transition: all 0.2s;
+}
+
+.conseil-card:hover {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.conseil-card-header {
+  width: 100%;
+  text-align: left;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+}
+
+.conseil-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.conseil-card-title-row h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+  color: white;
+}
+
+.conseil-card-title-row svg {
+  color: #94a3b8;
+}
+
+.conseil-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.conseil-card-meta .author,
+.conseil-card-meta .date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.type-badge {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.conseil-card-body {
+  border-top: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.conseil-contenu {
+  padding: 1rem 1.25rem;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .conseils-header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .conseils-container {
+    padding: 1rem;
+  }
+}

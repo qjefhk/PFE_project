@@ -1,0 +1,51 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+env/
+venv/
+.venv/
+.venv_removed_*/
+pip-log.txt
+pip-delete-this-directory.txt
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
+.DS_Store
+.coverage
+coverage.xml
+instance/
+.env
+.env.*
+/.vscode/
+.idea/
+*.log
+
+# React / Node
+/react_pfe/node_modules/
+/react_pfe/dist/
+/react_pfe/build/
+/react_pfe/.vite/
+/react_pfe/.parcel-cache/
+/react_pfe/.env
+/react_pfe/.env.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*~
+
+# If you use generated artifacts
+/staticfiles/
+/media/
