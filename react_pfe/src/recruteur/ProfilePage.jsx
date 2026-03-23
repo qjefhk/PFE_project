@@ -23,8 +23,8 @@ const ProfilePage = () => {
                     prenom: u.first_name || '',
                     email: u.email || '',
                     tel: u.telephone || '',
-                    localisation: u.localisation || '',
                     entreprise: '',
+                    ville: '',
                     poste: 'Recruteur',
                     bio: u.bio || '',
                     secteur: '',
@@ -45,7 +45,7 @@ const ProfilePage = () => {
             prenom: "",
             email: "",
             tel: "",
-            localisation: "",
+            ville: "",
             entreprise: "",
             poste: "Recruteur",
             bio: "",
@@ -71,7 +71,7 @@ const ProfilePage = () => {
                         prenom: apiUser.first_name || '',
                         email: apiUser.email || '',
                         tel: apiUser.telephone || '',
-                        localisation: apiUser.localisation || '',
+                        ville: apiUser.user_city || '',
                         bio: apiUser.bio || '',
                     }));
                 } catch (error) {
@@ -93,7 +93,7 @@ const ProfilePage = () => {
                 first_name: user.prenom,
                 last_name: user.nom,
                 telephone: user.tel,
-                localisation: user.localisation,
+                ville: user.ville,
                 bio: user.bio
             };
             await api.patch(`utilisateurs/${user.id}/`, dataToUpdate);
@@ -104,7 +104,7 @@ const ProfilePage = () => {
                 nom: dataToUpdate.last_name,
                 prenom: dataToUpdate.first_name,
                 tel: dataToUpdate.telephone || '',
-                localisation: dataToUpdate.localisation || '',
+                ville: dataToUpdate.user_city || '',
                 bio: dataToUpdate.bio || ''
             };
             // Persist updated user info to localStorage (backend returns first_name/last_name)
@@ -114,7 +114,7 @@ const ProfilePage = () => {
                     first_name: dataToUpdate.first_name,
                     last_name: dataToUpdate.last_name,
                     telephone: dataToUpdate.telephone || '',
-                    localisation: dataToUpdate.localisation || '',
+                    user_city: dataToUpdate.user_city || '',
                     bio: dataToUpdate.bio || ''
                 }}));
             } catch (e) {
@@ -195,12 +195,12 @@ const ProfilePage = () => {
                                     {isEditing ? (
                                         <input
                                             className="edit-input-sm"
-                                            value={user.localisation}
-                                            onChange={(e) => setUser({ ...user, localisation: e.target.value })}
+                                            value={user.ville}
+                                            onChange={(e) => setUser({ ...user, ville: e.target.value })}
                                             placeholder="Ville"
                                         />
                                     ) : (
-                                        <span>{user.localisation || 'Non renseigné'}</span>
+                                        <span>{user.ville || 'Non renseigné'}</span>
                                     )}
                                 </div>
                             </div>

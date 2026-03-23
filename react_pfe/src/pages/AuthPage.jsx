@@ -295,35 +295,39 @@ const AuthPage = () => {
                   </div>
                 )}
 
-                <div className="input-group">
-                  <label><User size={16} /> Téléphone</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.telephone}
-                    onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
-                  />
-                </div>
+                {!isLogin && (
+                  <>
+                    <div className="input-group">
+                      <label><User size={16} /> Téléphone</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.telephone}
+                        onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
+                      />
+                    </div>
 
-                <div className="input-group">
-                  <label><User size={16} /> Ville</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.user_city}
-                    onChange={(e) => setFormData({ ...formData, user_city: e.target.value })}
-                  />
-                </div>
+                    <div className="input-group">
+                      <label><User size={16} /> Ville</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.user_city}
+                        onChange={(e) => setFormData({ ...formData, user_city: e.target.value })}
+                      />
+                    </div>
 
-                <div className="input-group">
-                  <label><User size={16} /> Bio </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  />
-                </div>
+                    <div className="input-group">
+                      <label><User size={16} /> Bio</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.bio}
+                        onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                      />
+                    </div>
+                  </>
+                )}
 
                 {!isLogin && role === 'etudiant' && (
                   <>

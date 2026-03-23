@@ -20,6 +20,7 @@ const ProfilePage = () => {
                     prenom: u.first_name || '',
                     email: u.email,
                     tel: u.telephone || '',
+                    ville: u.user_city || '',
                     localisation: u.localisation || '',
                     institution: '',
                     laboratoire: '',
@@ -43,6 +44,7 @@ const ProfilePage = () => {
             prenom: "",
             email: "",
             tel: "",
+            ville: "",
             localisation: "",
             institution: "",
             laboratoire: "",
@@ -70,6 +72,7 @@ const ProfilePage = () => {
                         prenom: apiUser.first_name || '',
                         email: apiUser.email,
                         tel: apiUser.telephone || '',
+                        ville: apiUser.user_city || '',
                         localisation: apiUser.localisation || '',
                         bio: apiUser.bio || '',
                     }));
@@ -92,6 +95,7 @@ const ProfilePage = () => {
                 first_name: user.prenom,
                 last_name: user.nom,
                 telephone: user.tel,
+                user_city: user.ville,
                 localisation: user.localisation,
                 bio: user.bio
             };
@@ -103,6 +107,7 @@ const ProfilePage = () => {
                 nom: dataToUpdate.last_name,
                 prenom: dataToUpdate.first_name,
                 tel: dataToUpdate.telephone || '',
+                ville: dataToUpdate.user_city || '',
                 localisation: dataToUpdate.localisation || '',
                 bio: dataToUpdate.bio || ''
             };
@@ -115,6 +120,7 @@ const ProfilePage = () => {
                         first_name: dataToUpdate.first_name,
                         last_name: dataToUpdate.last_name,
                         telephone: dataToUpdate.telephone || '',
+                        user_city: dataToUpdate.user_city || '',
                         localisation: dataToUpdate.localisation || '',
                         bio: dataToUpdate.bio || ''
                     }
@@ -193,19 +199,22 @@ const ProfilePage = () => {
                                         <span>{user.tel || 'Non renseigné'}</span>
                                     )}
                                 </div>
+                                
                                 <div className="contact-item">
                                     <MapPin size={16} />
                                     {isEditing ? (
                                         <input
                                             className="edit-input-sm"
-                                            value={user.localisation}
-                                            onChange={(e) => setUser({ ...user, localisation: e.target.value })}
+                                            value={user.ville}
+                                            onChange={(e) => setUser({ ...user, ville: e.target.value })}
                                             placeholder="Ville"
                                         />
                                     ) : (
-                                        <span>{user.localisation || 'Non renseigné'}</span>
+                                        <span>{user.ville || 'Non renseignée'}</span>
                                     )}
                                 </div>
+                                
+                                
                             </div>
                             {isEditing ? (
                                 <div className="edit-actions">
