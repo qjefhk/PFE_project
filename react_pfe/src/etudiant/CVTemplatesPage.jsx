@@ -27,7 +27,29 @@ const CVTemplatesPage = () => {
   const [selectedType, setSelectedType] = useState('all'); // 'all' | 'cv' | 'letter'
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({ fullName: '', email: '', summary: '', education: '', experience: '', skills: '', coverLetter: '' });
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    coverLetter: '',
+    jobTitle: '',
+    phone: '',
+    location: '',
+    linkedin: '',
+    profileSummary: '',
+    workCompany1: '',
+    workRole1: '',
+    workPeriod1: '',
+    workBullets1: '',
+    workCompany2: '',
+    workRole2: '',
+    workPeriod2: '',
+    workBullets2: '',
+    educationSchool1: '',
+    educationDegree1: '',
+    educationSchool2: '',
+    educationDegree2: '',
+    keySkills: '',
+  });
   const previewRef = useRef(null);
 
   useEffect(() => {
@@ -88,6 +110,67 @@ const CVTemplatesPage = () => {
   const categories = ['all', ...new Set(templates.map(t => t.category))];
   const letterTemplates = templates.filter(t => t.type === 'letter' || t.category === 'Lettre de motivation');
   const cvTemplates = templates.filter(t => t.type !== 'letter' && t.category !== 'Lettre de motivation');
+
+  const exportPreviewToA4Pdf = async (fileBaseName) => {
+    if (!previewRef.current) return;
+
+    const element = previewRef.current;
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+    });
+
+    // Strict A4 export in millimeters.
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const margin = 10;
+    const usableWidth = pageWidth - margin * 2;
+    const usableHeight = pageHeight - margin * 2;
+
+    const pxPerMm = canvas.width / usableWidth;
+    const pageSliceHeightPx = Math.floor(usableHeight * pxPerMm);
+    const totalHeightPx = canvas.height;
+
+    let offsetY = 0;
+    let pageIndex = 0;
+
+    while (offsetY < totalHeightPx) {
+      const sliceHeight = Math.min(pageSliceHeightPx, totalHeightPx - offsetY);
+      const pageCanvas = document.createElement('canvas');
+      pageCanvas.width = canvas.width;
+      pageCanvas.height = sliceHeight;
+
+      const ctx = pageCanvas.getContext('2d');
+      if (!ctx) break;
+      ctx.drawImage(
+        canvas,
+        0,
+        offsetY,
+        canvas.width,
+        sliceHeight,
+        0,
+        0,
+        canvas.width,
+        sliceHeight
+      );
+
+      const pageImg = pageCanvas.toDataURL('image/png');
+      const renderedHeightMm = sliceHeight / pxPerMm;
+
+      if (pageIndex > 0) {
+        pdf.addPage();
+      }
+
+      pdf.addImage(pageImg, 'PNG', margin, margin, usableWidth, renderedHeightMm);
+
+      offsetY += sliceHeight;
+      pageIndex += 1;
+    }
+
+    pdf.save(`${fileBaseName.replace(/\s+/g, '_')}.pdf`);
+  };
 
   return (
     <>
@@ -309,15 +392,7 @@ const CVTemplatesPage = () => {
 
                       <div className="form-actions-preview">
                         <button className="btn-export-pdf" onClick={async () => {
-                          if (!previewRef.current) return;
-                          const canvas = await html2canvas(previewRef.current, { scale: 2 });
-                          const imgData = canvas.toDataURL('image/png');
-                          const pdf = new jsPDF('p', 'pt', 'a4');
-                          const pdfWidth = pdf.internal.pageSize.getWidth();
-                          const imgProps = pdf.getImageProperties(imgData);
-                          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-                          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-                          pdf.save(`lettre_${(formData.fullName || 'motivation').replace(/\s+/g, '_')}.pdf`);
+                          await exportPreviewToA4Pdf(`lettre_${formData.fullName || 'motivation'}`);
                         }}>
                           <Download size={18} /> Télécharger en PDF
                         </button>
@@ -329,34 +404,68 @@ const CVTemplatesPage = () => {
                   ) : (
                     <>
                       <label>Nom complet</label>
-                      <input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="Prénom NOM" />
+                      <input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="OLIVIA DAVIES" />
+
+                      <label>Intitulé du poste</label>
+                      <input value={formData.jobTitle} onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })} placeholder="DevOps Project Manager" />
+
+                      <label>Téléphone</label>
+                      <input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="07123 456 789" />
+
+                      <label>Ville / Code postal</label>
+                      <input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="Liverpool, L9 9ZZ" />
 
                       <label>Email</label>
-                      <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="email@exemple.com" />
+                      <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="oliviadavies@gmail.com" />
 
-                      <label>Résumé professionnel</label>
-                      <textarea rows={3} value={formData.summary} onChange={(e) => setFormData({ ...formData, summary: e.target.value })} placeholder="En quelques lignes : profil, objectif, points forts" />
+                      <label>LinkedIn</label>
+                      <input value={formData.linkedin} onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })} placeholder="linkedin.com/in/olivia-davies" />
 
-                      <label>Formation</label>
-                      <textarea rows={3} value={formData.education} onChange={(e) => setFormData({ ...formData, education: e.target.value })} placeholder="Diplômes, établissements, années" />
+                      <label>Professional Experience (résumé)</label>
+                      <textarea rows={4} value={formData.profileSummary} onChange={(e) => setFormData({ ...formData, profileSummary: e.target.value })} placeholder="Dedicated DevOps Project Manager with over 6 years..." />
 
-                      <label>Expérience professionnelle</label>
-                      <textarea rows={4} value={formData.experience} onChange={(e) => setFormData({ ...formData, experience: e.target.value })} placeholder="Postes, missions, dates" />
+                      <label>Work Experience 1 - Entreprise & Ville</label>
+                      <input value={formData.workCompany1} onChange={(e) => setFormData({ ...formData, workCompany1: e.target.value })} placeholder="Stockflow, Liverpool" />
 
-                      <label>Compétences</label>
-                      <input value={formData.skills} onChange={(e) => setFormData({ ...formData, skills: e.target.value })} placeholder="Compétences techniques et transversales" />
+                      <label>Work Experience 1 - Poste</label>
+                      <input value={formData.workRole1} onChange={(e) => setFormData({ ...formData, workRole1: e.target.value })} placeholder="DevOps Project Manager" />
+
+                      <label>Work Experience 1 - Période</label>
+                      <input value={formData.workPeriod1} onChange={(e) => setFormData({ ...formData, workPeriod1: e.target.value })} placeholder="June 20XX – Present" />
+
+                      <label>Work Experience 1 - Missions (une ligne = un point)</label>
+                      <textarea rows={4} value={formData.workBullets1} onChange={(e) => setFormData({ ...formData, workBullets1: e.target.value })} placeholder="Manage 5 teams of 10 developers..." />
+
+                      <label>Work Experience 2 - Entreprise & Ville</label>
+                      <input value={formData.workCompany2} onChange={(e) => setFormData({ ...formData, workCompany2: e.target.value })} placeholder="Hollins Software, Birmingham" />
+
+                      <label>Work Experience 2 - Poste</label>
+                      <input value={formData.workRole2} onChange={(e) => setFormData({ ...formData, workRole2: e.target.value })} placeholder="DevOps Engineer" />
+
+                      <label>Work Experience 2 - Période</label>
+                      <input value={formData.workPeriod2} onChange={(e) => setFormData({ ...formData, workPeriod2: e.target.value })} placeholder="May 20XX – November 20XX" />
+
+                      <label>Work Experience 2 - Missions (une ligne = un point)</label>
+                      <textarea rows={4} value={formData.workBullets2} onChange={(e) => setFormData({ ...formData, workBullets2: e.target.value })} placeholder="Oversaw application releases..." />
+
+                      <label>Education 1 - Université</label>
+                      <input value={formData.educationSchool1} onChange={(e) => setFormData({ ...formData, educationSchool1: e.target.value })} placeholder="UNIVERSITY OF GREENWICH (20XX–20XX)" />
+
+                      <label>Education 1 - Diplôme</label>
+                      <input value={formData.educationDegree1} onChange={(e) => setFormData({ ...formData, educationDegree1: e.target.value })} placeholder="MSc (Hons) Business Information Technology, Pass" />
+
+                      <label>Education 2 - Université</label>
+                      <input value={formData.educationSchool2} onChange={(e) => setFormData({ ...formData, educationSchool2: e.target.value })} placeholder="BOURNEMOUTH UNIVERSITY (20XX–20XX)" />
+
+                      <label>Education 2 - Diplôme</label>
+                      <input value={formData.educationDegree2} onChange={(e) => setFormData({ ...formData, educationDegree2: e.target.value })} placeholder="BSc (Hons) IT Management (2:1)" />
+
+                      <label>Key Skills (une ligne = un point)</label>
+                      <textarea rows={4} value={formData.keySkills} onChange={(e) => setFormData({ ...formData, keySkills: e.target.value })} placeholder="Expert communication and collaboration skills" />
 
                       <div className="form-actions-preview">
                         <button className="btn-export-pdf" onClick={async () => {
-                          if (!previewRef.current) return;
-                          const canvas = await html2canvas(previewRef.current, { scale: 2 });
-                          const imgData = canvas.toDataURL('image/png');
-                          const pdf = new jsPDF('p', 'pt', 'a4');
-                          const pdfWidth = pdf.internal.pageSize.getWidth();
-                          const imgProps = pdf.getImageProperties(imgData);
-                          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-                          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-                          pdf.save(`CV_${(formData.fullName || 'cv').replace(/\s+/g, '_')}.pdf`);
+                          await exportPreviewToA4Pdf(`CV_${formData.fullName || 'cv'}`);
                         }}>
                           <Download size={18} /> Télécharger en PDF
                         </button>
@@ -384,43 +493,79 @@ const CVTemplatesPage = () => {
                       </div>
                     ) : (
                       <div className="cv-preview-cv">
-                        <header className="cv-header">
-                          <h1 className="cv-name">{formData.fullName || 'Nom Prénom'}</h1>
-                          <p className="cv-contact">{formData.email || 'email@example.com'}</p>
+                        <header className="ats-header">
+                          <h1 className="ats-name">{formData.fullName || 'OLIVIA DAVIES'}</h1>
+                          <p className="ats-role">{formData.jobTitle || 'DevOps Project Manager'}</p>
+                          <p className="ats-contact-line">
+                            {formData.phone || '07123 456 789'} <span>•</span> {formData.location || 'Liverpool, L9 9ZZ'} <span>•</span> {formData.email || 'oliviadavies@gmail.com'} <span>•</span> {formData.linkedin || 'linkedin.com/in/olivia-davies'}
+                          </p>
                         </header>
-                        {(formData.summary || selectedTemplate.description) && (
-                          <section className="cv-section">
-                            <h2 className="cv-section-title">Résumé professionnel</h2>
-                            <p className="cv-section-text">{formData.summary || selectedTemplate.description}</p>
-                          </section>
-                        )}
-                        {(formData.education || formData.experience || formData.skills) && (
-                          <>
-                            {formData.education && (
-                              <section className="cv-section">
-                                <h2 className="cv-section-title">Formation</h2>
-                                <p className="cv-section-text">{formData.education}</p>
-                              </section>
-                            )}
-                            {formData.experience && (
-                              <section className="cv-section">
-                                <h2 className="cv-section-title">Expérience professionnelle</h2>
-                                <p className="cv-section-text">{formData.experience}</p>
-                              </section>
-                            )}
-                            {formData.skills && (
-                              <section className="cv-section">
-                                <h2 className="cv-section-title">Compétences</h2>
-                                <p className="cv-section-text">{formData.skills}</p>
-                              </section>
-                            )}
-                          </>
-                        )}
-                        {!formData.summary && !formData.education && !formData.experience && !formData.skills && (
-                          <section className="cv-section">
-                            <p className="cv-placeholder">Remplissez les champs à gauche pour voir l'aperçu de votre CV.</p>
-                          </section>
-                        )}
+
+                        <section className="ats-section">
+                          <div className="ats-divider" />
+                          <h2>PROFESSIONAL EXPERIENCE</h2>
+                          <p className="ats-summary">
+                            {formData.profileSummary || 'Dedicated DevOps Project Manager with over 6 years of expertise in optimising and automating cloud resources. Demonstrated success in designing, managing, and continually enhancing infrastructures to deliver top-tier products. Possesses an in-depth knowledge of cloud computing, Agile methodologies, and SQL. Eager to leverage my project management skills to lead and enhance development operations teams.'}
+                          </p>
+                        </section>
+
+                        <section className="ats-section">
+                          <div className="ats-divider" />
+                          <h2>WORK EXPERIENCE</h2>
+
+                          <article className="ats-job">
+                            <h3>{formData.workCompany1 || 'Stockflow, Liverpool'}</h3>
+                            <p className="ats-job-meta">{formData.workRole1 || 'DevOps Project Manager'}, {formData.workPeriod1 || 'June 20XX – Present'}</p>
+                            <ul>
+                              {(formData.workBullets1 || 'Manage 5 teams of 10 developers using Trello to execute project transitions.\nTrained and supervised 5 junior DevOps engineers in configuration management tools.\nCollaborated with support teams and operations to resolve customer complaints.\nCoordinated with product managers and development teams to optimize release cycles.')
+                                .split('\n')
+                                .map((line) => line.trim())
+                                .filter(Boolean)
+                                .map((line, idx) => <li key={`w1-${idx}`}>{line}</li>)}
+                            </ul>
+                          </article>
+
+                          <article className="ats-job">
+                            <h3>{formData.workCompany2 || 'Hollins Software, Birmingham'}</h3>
+                            <p className="ats-job-meta">{formData.workRole2 || 'DevOps Engineer'}, {formData.workPeriod2 || 'May 20XX – November 20XX'}</p>
+                            <ul>
+                              {(formData.workBullets2 || 'Oversaw application releases and reduced deployment time from 30 to 12 days through automation.\nImplemented CI/CD processes for software maintenance and updates.\nImproved network efficiency and reduced security risks.\nManaged the development of a robust AWS-based cloud platform.')
+                                .split('\n')
+                                .map((line) => line.trim())
+                                .filter(Boolean)
+                                .map((line, idx) => <li key={`w2-${idx}`}>{line}</li>)}
+                            </ul>
+                          </article>
+                        </section>
+
+                        <section className="ats-section">
+                          <div className="ats-divider" />
+                          <h2>EDUCATION</h2>
+                          <article className="ats-education">
+                            <h3>{formData.educationSchool1 || 'UNIVERSITY OF GREENWICH (20XX–20XX)'}</h3>
+                            <ul>
+                              <li>{formData.educationDegree1 || 'MSc (Hons) Business Information Technology, Pass'}</li>
+                            </ul>
+                          </article>
+                          <article className="ats-education">
+                            <h3>{formData.educationSchool2 || 'BOURNEMOUTH UNIVERSITY (20XX–20XX)'}</h3>
+                            <ul>
+                              <li>{formData.educationDegree2 || 'BSc (Hons) IT Management (2:1)'}</li>
+                            </ul>
+                          </article>
+                        </section>
+
+                        <section className="ats-section">
+                          <div className="ats-divider" />
+                          <h2>KEY SKILLS</h2>
+                          <ul className="ats-skill-list">
+                            {(formData.keySkills || 'Expert communication and collaboration skills\nCloud computing\nUnderstanding of Agile and Scrum methodologies')
+                              .split('\n')
+                              .map((line) => line.trim())
+                              .filter(Boolean)
+                              .map((line, idx) => <li key={`sk-${idx}`}>{line}</li>)}
+                          </ul>
+                        </section>
                       </div>
                     )}
                   </div>
@@ -1111,67 +1256,154 @@ const CVTemplatesPage = () => {
         }
 
         .cv-preview-paper {
+          position: relative;
+          overflow: hidden;
           border: 1px solid #e2e8f0;
           border-radius: 4px;
           background: #ffffff;
-          color: #1e293b;
-          padding: 2rem 2rem 2.5rem;
+          color: #111827;
+          padding: 1.85rem 1.9rem 2rem;
           min-height: 520px;
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
           font-family: 'Georgia', 'Times New Roman', serif;
-          font-size: 11pt;
-          line-height: 1.5;
+          font-size: 10.6pt;
+          line-height: 1.45;
         }
 
-        .cv-preview-cv .cv-header {
-          border-bottom: 2px solid #1e293b;
-          padding-bottom: 0.75rem;
-          margin-bottom: 1.25rem;
+        .cv-preview-paper::before,
+        .cv-preview-paper::after {
+          content: '';
+          position: absolute;
+          pointer-events: none;
+          width: 220px;
+          height: 220px;
+          opacity: 0.14;
+          background:
+            repeating-linear-gradient(30deg, transparent 0 22px, #9ca3af 22px 23px),
+            repeating-linear-gradient(-30deg, transparent 0 22px, #9ca3af 22px 23px);
         }
 
-        .cv-preview-cv .cv-name {
+        .cv-preview-paper::before {
+          top: -78px;
+          right: -56px;
+        }
+
+        .cv-preview-paper::after {
+          bottom: -78px;
+          left: -56px;
+        }
+
+        .cv-preview-cv .ats-header {
+          position: relative;
+          z-index: 1;
+          text-align: center;
+          margin-bottom: 0.95rem;
+          padding-bottom: 0.72rem;
+          border-bottom: 1px solid #d6d6d6;
+        }
+
+        .cv-preview-cv .ats-name {
           margin: 0;
-          font-size: 1.5rem;
+          font-size: 2.05rem;
           font-weight: 700;
-          letter-spacing: 0.02em;
-          color: #0f172a;
+          line-height: 1.1;
+          color: #111827;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.022em;
         }
 
-        .cv-preview-cv .cv-contact {
-          margin: 0.35rem 0 0;
-          font-size: 0.85rem;
-          color: #475569;
+        .cv-preview-cv .ats-role {
+          margin: 0.16rem 0 0.38rem;
+          font-size: 1rem;
+          font-style: italic;
+          color: #2f3640;
         }
 
-        .cv-preview-cv .cv-section {
-          margin-bottom: 1.25rem;
-        }
-
-        .cv-preview-cv .cv-section-title {
-          margin: 0 0 0.4rem;
-          font-size: 0.75rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          color: #1e293b;
-          border-bottom: 1px solid #cbd5e1;
-          padding-bottom: 0.25rem;
-        }
-
-        .cv-preview-cv .cv-section-text {
+        .cv-preview-cv .ats-contact-line {
           margin: 0;
-          font-size: 0.95rem;
-          color: #334155;
+          font-family: 'Arial', sans-serif;
+          font-size: 0.8rem;
+          color: #374151;
+        }
+
+        .cv-preview-cv .ats-contact-line span {
+          margin: 0 0.35rem;
+          color: #6b7280;
+        }
+
+        .cv-preview-cv .ats-section {
+          position: relative;
+          z-index: 1;
+          margin-top: 0.92rem;
+          padding-top: 0.05rem;
+          border-top: 1px solid #e3e4e6;
+        }
+
+        .cv-preview-cv .ats-divider {
+          width: 42px;
+          height: 4px;
+          background: #111827;
+          margin: 0 0 0.36rem;
+        }
+
+        .cv-preview-cv .ats-section h2 {
+          margin: 0 0 0.44rem;
+          font-size: 1.08rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.015em;
+          color: #111827;
+        }
+
+        .cv-preview-cv .ats-summary {
+          margin: 0;
+          font-family: 'Arial', sans-serif;
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: #1f2937;
+          text-align: center;
+        }
+
+        .cv-preview-cv .ats-job,
+        .cv-preview-cv .ats-education {
+          margin-bottom: 1rem;
+        }
+
+        .cv-preview-cv .ats-job h3,
+        .cv-preview-cv .ats-education h3 {
+          margin: 0;
+          font-size: 0.98rem;
+          color: #111827;
+        }
+
+        .cv-preview-cv .ats-job-meta {
+          margin: 0.08rem 0 0.33rem;
+          font-size: 0.88rem;
+          font-style: italic;
+          color: #374151;
+        }
+
+        .cv-preview-cv .ats-job ul,
+        .cv-preview-cv .ats-education ul,
+        .cv-preview-cv .ats-skill-list {
+          margin: 0.2rem 0 0 1.1rem;
+          padding: 0;
+        }
+
+        .cv-preview-cv .ats-job li,
+        .cv-preview-cv .ats-education li,
+        .cv-preview-cv .ats-skill-list li {
+          margin-bottom: 0.16rem;
+          font-family: 'Arial', sans-serif;
+          font-size: 0.86rem;
+          color: #1f2937;
           white-space: pre-wrap;
         }
 
-        .cv-preview-cv .cv-placeholder {
-          margin: 0;
-          color: #94a3b8;
-          font-style: italic;
-          font-size: 0.9rem;
+        .cv-preview-cv .ats-job li::marker,
+        .cv-preview-cv .ats-education li::marker,
+        .cv-preview-cv .ats-skill-list li::marker {
+          color: #111827;
         }
 
         .cv-preview-letter .cv-letter-header {
