@@ -1,13 +1,15 @@
 import os
 from pathlib import Path
+from datetime import timedelta
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-pfe-project-key')
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+# Added ngrok and local hosts
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -48,11 +50,9 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10,
 }
 
-from datetime import timedelta
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-    # Rotate refresh tokens to reduce replay window
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'AUTH_HEADER_TYPES': ('Bearer',),
@@ -63,7 +63,7 @@ ROOT_URLCONF = 'backend_pfe.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [os.path.join(BASE_DIR, '../react_pfe/dist')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -101,17 +101,20 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, '../react_pfe/dist'),  # Path to React build
+]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+# CORS & Security
 CORS_ALLOW_ALL_ORIGINS = True
-
-# Allow cookies/auth when frontend runs on a different port during development
 CORS_ALLOW_CREDENTIALS = True
-# If frontend runs on http://localhost:5173, add it to CSRF trusted origins
-CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173').split(',')
 
-# Configure session cookie for cross-site in dev (adjust for production)
+# Added the ngrok URL to trusted origins for CSRF validation
+CSRF_TRUSTED_ORIGINS =[
+     'http://localhost:5173'
+]
+
 SESSION_COOKIE_SAMESITE = None
 SESSION_COOKIE_SECURE = False
 
@@ -120,5 +123,4 @@ AUTH_USER_MODEL = 'api.Utilisateur'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# Secret code required for private admin registration (override via env var)
 ADMIN_REGISTRATION_SECRET = os.environ.get('ADMIN_REGISTRATION_SECRET', 'CHANGE_ME_ADMIN_SECRET')

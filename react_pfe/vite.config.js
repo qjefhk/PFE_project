@@ -1,12 +1,7 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
+// vite.config.js (Retour à la normale)
+export default {
+  // Supprime ou commente la partie server: { hmr: { ... } }
   server: {
-    allowedHosts: [
-      'unalleviating-tonisha-dryadic.ngrok-free.dev' // Ajoute ton URL ici
-    ]
+    port: 5173
   }
-})
+}

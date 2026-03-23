@@ -1,0 +1,11 @@
+[
+  {"filename": "cv_1.docx", "name": "CV Moderne Épuré", "type": "cv", "thumbnail": "📄", "category": "Moderne", "description": "Design minimaliste parfait pour les profils juniors"},
+  {"filename": "cv_2.docx", "name": "CV Créatif Impact", "type": "cv", "thumbnail": "🎨", "category": "Créatif", "description": "Mise en page originale pour se démarquer"},
+  {"filename": "cv_3.docx", "name": "CV Exécutif", "type": "cv", "thumbnail": "👔", "category": "Professionnel", "description": "Idéal pour les cadres et profils expérimentés"},
+  {"filename": "cv_modern.docx", "name": "CV Moderne Professionnel", "type": "cv", "thumbnail": "📄", "category": "Moderne", "description": "Format moderne et professionnel"},
+  {"filename": "cv_creatif.docx", "name": "CV Créatif Designer", "type": "cv", "thumbnail": "🎨", "category": "Créatif", "description": "Design créatif pour se distinguer"},
+  {"filename": "lettre_1.docx", "name": "Lettre de motivation - Modèle 1", "type": "letter", "thumbnail": "✉️", "category": "Lettre de motivation", "description": "Lettre de motivation moderne et structurée"},
+  {"filename": "lettre_2.docx", "name": "Lettre de motivation - Modèle 2", "type": "letter", "thumbnail": "✉️", "category": "Lettre de motivation", "description": "Modèle alternatif pour candidatures"},
+  {"filename": "lettre_3.docx", "name": "Lettre de motivation - Modèle 3", "type": "letter", "thumbnail": "✉️", "category": "Lettre de motivation", "description": "Format classique et professionnel"},
+  {"filename": "lettre_formelle.docx", "name": "Lettre de motivation - Formelle", "type": "letter", "thumbnail": "✉️", "category": "Lettre de motivation", "description": "Lettre formelle pour candidatures officielles"}
+]
