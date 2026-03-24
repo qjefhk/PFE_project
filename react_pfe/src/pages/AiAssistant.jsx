@@ -13,21 +13,19 @@ import {
   History,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import api from '../api/axios';
+import axios from 'axios';
 import './AiAssistant.css';
 
-const ENDPOINT_CANDIDATES = [
-  'assistant/chat/',
-  'ai-assistant/chat/',
-  'ai/chat/',
-  'chat/',
-];
+const AI_AGENT_WEBHOOK_URL = 'https://stripiest-zain-uncontributively.ngrok-free.dev/webhook/hermes-gateway';
 
 const roleLabel = {
   etudiant: 'Étudiant',
   chercheur: 'Chercheur',
   recruteur: 'Recruteur',
 };
+
+const ALLOWED_ROLES = ['etudiant', 'chercheur', 'recruteur'];
+const normalizeRole = (rawRole) => (ALLOWED_ROLES.includes(rawRole) ? rawRole : 'etudiant');
 
 const quickPromptsByRole = {
   etudiant: [
@@ -67,16 +65,66 @@ const createConversation = (user, title = 'Nouvelle conversation') => {
 
 const extractAssistantText = (data) => {
   if (!data) return '';
-  if (typeof data === 'string') return data;
+  if (typeof data === 'string') {
+    const trimmed = data.trim();
+    if (!trimmed) return '';
+    try {
+      const parsed = JSON.parse(trimmed);
+      return extractAssistantText(parsed) || trimmed;
+    } catch {
+      return trimmed;
+    }
+  }
 
-  const direct = data.reply || data.response || data.answer || data.message || data.content;
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const txt = extractAssistantText(item);
+      if (txt) return txt;
+    }
+    return '';
+  }
+
+  const direct = data.reply
+    || data.response
+    || data.answer
+    || data.message
+    || data.content
+    || data.text
+    || data.output
+    || data.result;
   if (typeof direct === 'string') return direct;
+
+  if (typeof data.data === 'object' && data.data) {
+    const nested = extractAssistantText(data.data);
+    if (nested) return nested;
+  }
+
+  if (typeof data.json === 'object' && data.json) {
+    const nested = extractAssistantText(data.json);
+    if (nested) return nested;
+  }
+
+  if (typeof data.body === 'object' && data.body) {
+    const nested = extractAssistantText(data.body);
+    if (nested) return nested;
+  }
 
   const firstChoice = data.choices?.[0];
   if (firstChoice?.message?.content) return firstChoice.message.content;
   if (typeof firstChoice?.text === 'string') return firstChoice.text;
 
   return '';
+};
+
+const summarizeResponse = (data) => {
+  if (data == null) return 'Réponse vide (null/undefined).';
+  if (typeof data === 'string') return `Texte brut: ${data.slice(0, 200)}`;
+  if (Array.isArray(data)) return `Tableau reçu (${data.length} élément(s)).`;
+  if (typeof data === 'object') {
+    const keys = Object.keys(data).slice(0, 12);
+    return `Objet JSON reçu. Clés: ${keys.join(', ') || '(aucune)'}`;
+  }
+  return `Type reçu: ${typeof data}`;
 };
 
 const buildLocalReply = (message, role) => {
@@ -125,12 +173,6 @@ const buildLocalReply = (message, role) => {
   return 'Je peux vous aider sur CV, lettres de motivation, candidatures, entretiens, publication d\'offres et optimisation de profil. Dites-moi votre objectif précis et votre contexte.';
 };
 
-const toApiHistory = (messages) =>
-  messages.map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
-
 const buildConversationTitle = (content) => {
   const cleaned = content.trim().replace(/\s+/g, ' ');
   if (!cleaned) return 'Nouvelle conversation';
@@ -157,10 +199,10 @@ const AiAssistant = () => {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const preferredEndpointRef = useRef(null);
   const listRef = useRef(null);
 
-  const role = user?.type || 'etudiant';
+  const role = normalizeRole(user?.type);
+  const canUseAi = Boolean(user?.id && role);
   const quickPrompts = quickPromptsByRole[role] || quickPromptsByRole.etudiant;
 
   const storageKey = useMemo(() => `ai_assistant_conversations_${user?.id || 'guest'}`, [user?.id]);
@@ -171,7 +213,10 @@ const AiAssistant = () => {
   );
 
   const messages = activeConversation?.messages || [];
-  const canSend = useMemo(() => draft.trim().length > 0 && !loading && !!activeConversation, [draft, loading, activeConversation]);
+  const canSend = useMemo(
+    () => draft.trim().length > 0 && !loading && !!activeConversation && canUseAi,
+    [draft, loading, activeConversation, canUseAi]
+  );
 
   useEffect(() => {
     let parsed = [];
@@ -227,44 +272,27 @@ const AiAssistant = () => {
     );
   };
 
-  const askBackend = async (content, history) => {
+  const askBackend = async (content) => {
+    if (!canUseAi) {
+      throw new Error('Accès refusé: seuls les utilisateurs enregistrés en base peuvent utiliser l’assistant IA.');
+    }
+
     const payload = {
+      user_id: user.id,
       message: content,
       role,
-      user_id: user?.id || null,
-      history,
     };
 
-    const candidates = preferredEndpointRef.current
-      ? [preferredEndpointRef.current, ...ENDPOINT_CANDIDATES.filter((c) => c !== preferredEndpointRef.current)]
-      : ENDPOINT_CANDIDATES;
+    const { data } = await axios.post(AI_AGENT_WEBHOOK_URL, payload, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      responseType: 'text',
+    });
 
-    let non404Error = null;
-
-    for (const endpoint of candidates) {
-      try {
-        const { data } = await api.post(endpoint, payload);
-        const text = extractAssistantText(data);
-
-        if (text) {
-          preferredEndpointRef.current = endpoint;
-          return text;
-        }
-      } catch (err) {
-        const status = err?.response?.status;
-        if (status === 404) {
-          continue;
-        }
-        non404Error = err;
-        break;
-      }
-    }
-
-    if (non404Error) {
-      throw non404Error;
-    }
-
-    throw new Error('Aucun endpoint IA disponible.');
+    const text = extractAssistantText(data);
+    if (!text) throw new Error(`Réponse IA non reconnue. ${summarizeResponse(data)}`);
+    return text;
   };
 
   const createNewConversation = () => {
@@ -317,7 +345,7 @@ const AiAssistant = () => {
     }));
 
     try {
-      const assistantText = await askBackend(content, toApiHistory(nextMessages));
+      const assistantText = await askBackend(content);
       const assistantMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
@@ -409,6 +437,11 @@ const AiAssistant = () => {
             Espace de conversation + historique des discussions.
             Profil détecté : <strong>{roleLabel[role] || 'Utilisateur'}</strong>.
           </p>
+          {!canUseAi && (
+            <p className="ai-error">
+              Seuls les utilisateurs authentifiés et enregistrés en base de données peuvent utiliser l'assistant IA.
+            </p>
+          )}
         </div>
 
         <div className="ai-actions">
@@ -477,7 +510,7 @@ const AiAssistant = () => {
                   type="button"
                   onClick={() => handleSend(prompt)}
                   className="ai-prompt-chip"
-                  disabled={loading || !activeConversation}
+                  disabled={loading || !activeConversation || !canUseAi}
                 >
                   {prompt}
                 </button>
@@ -520,8 +553,9 @@ const AiAssistant = () => {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ex : améliore ma lettre de motivation pour un stage data analyst..."
+                placeholder={canUseAi ? 'Ex : améliore ma lettre de motivation pour un stage data analyst...' : 'Connectez-vous avec un utilisateur enregistré en base pour utiliser l’assistant IA.'}
                 rows={3}
+                disabled={!canUseAi}
               />
               <button type="button" disabled={!canSend} className="ai-btn send" onClick={() => handleSend()}>
                 <SendHorizonal size={18} /> Envoyer
