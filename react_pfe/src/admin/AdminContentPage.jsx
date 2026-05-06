@@ -72,8 +72,7 @@ const AdminContentPage = () => {
                 endpoint = `conseils/${selectedItem.id}/`;
                 await api.patch(endpoint, {
                     titre: editData.titre,
-                    contenu: editData.contenu,
-                    categorie: editData.categorie
+                    contenu: editData.contenu
                 });
                 setConseils(conseils.map(c => c.id === selectedItem.id ? { ...c, ...editData } : c));
             } else if (activeTab === 'candidatures') {
@@ -262,7 +261,6 @@ const AdminContentPage = () => {
                                     {activeTab === 'conseils' && (
                                         <>
                                             <th>Titre</th>
-                                            <th>Catégorie</th>
                                             <th>Auteur</th>
                                             <th>Actions</th>
                                         </>
@@ -307,9 +305,6 @@ const AdminContentPage = () => {
                                         <td className="item-title">
                                             <BookOpen size={16} className="type-icon" />
                                             {item.titre}
-                                        </td>
-                                        <td>
-                                            <span className="category-badge">{item.categorie || 'Général'}</span>
                                         </td>
                                         <td>{item.auteur_email || item.auteur?.email || item.auteur_prenom + ' ' + item.auteur_nom || 'Anonyme'}</td>
                                         <td>
@@ -427,7 +422,6 @@ const AdminContentPage = () => {
                             {activeTab === 'conseils' && !editMode && (
                                 <>
                                     <div className="detail-row"><label>Titre</label><p>{selectedItem.titre}</p></div>
-                                    <div className="detail-row"><label>Catégorie</label><p>{selectedItem.categorie || 'Général'}</p></div>
                                     <div className="detail-row"><label>Contenu</label><p className="content-preview">{selectedItem.contenu || 'Aucun contenu'}</p></div>
                                 </>
                             )}
@@ -436,10 +430,6 @@ const AdminContentPage = () => {
                                     <div className="form-group">
                                         <label>Titre</label>
                                         <input type="text" value={editData.titre || ''} onChange={(e) => setEditData({ ...editData, titre: e.target.value })} />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Catégorie</label>
-                                        <input type="text" value={editData.categorie || ''} onChange={(e) => setEditData({ ...editData, categorie: e.target.value })} />
                                     </div>
                                     <div className="form-group">
                                         <label>Contenu</label>

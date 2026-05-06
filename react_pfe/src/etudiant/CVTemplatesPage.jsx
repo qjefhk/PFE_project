@@ -27,7 +27,13 @@ const CVTemplatesPage = () => {
   const [selectedType, setSelectedType] = useState('all'); // 'all' | 'cv' | 'letter'
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
+  
+  // Store form data for each template separately
+  const [formDataByTemplate, setFormDataByTemplate] = useState({});
+  const previewRef = useRef(null);
+
+  // Default form data structure
+  const getDefaultFormData = () => ({
     fullName: '',
     email: '',
     coverLetter: '',
@@ -50,7 +56,20 @@ const CVTemplatesPage = () => {
     educationDegree2: '',
     keySkills: '',
   });
-  const previewRef = useRef(null);
+
+  // Get form data for current template
+  const formData = selectedTemplate 
+    ? (formDataByTemplate[selectedTemplate.id] || getDefaultFormData())
+    : getDefaultFormData();
+
+  // Update form data for current template
+  const updateFormData = (newData) => {
+    if (!selectedTemplate) return;
+    setFormDataByTemplate(prev => ({
+      ...prev,
+      [selectedTemplate.id]: newData
+    }));
+  };
 
   useEffect(() => {
     const fetchTemplates = async () => {
@@ -107,7 +126,6 @@ const CVTemplatesPage = () => {
     return matchesSearch && matchesCategory && matchesType;
   });
 
-  const categories = ['all', ...new Set(templates.map(t => t.category))];
   const letterTemplates = templates.filter(t => t.type === 'letter' || t.category === 'Lettre de motivation');
   const cvTemplates = templates.filter(t => t.type !== 'letter' && t.category !== 'Lettre de motivation');
 
@@ -115,60 +133,37 @@ const CVTemplatesPage = () => {
     if (!previewRef.current) return;
 
     const element = previewRef.current;
+    // Capture at high DPI for crisp text
     const canvas = await html2canvas(element, {
-      scale: 2,
+      scale: 3,
       useCORS: true,
       backgroundColor: '#ffffff',
+      logging: false,
     });
 
-    // Strict A4 export in millimeters.
     const pdf = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const margin = 10;
+    const pageWidth = 210;   // mm
+    const pageHeight = 297;  // mm
+    const margin = 12;       // mm
     const usableWidth = pageWidth - margin * 2;
     const usableHeight = pageHeight - margin * 2;
 
-    const pxPerMm = canvas.width / usableWidth;
-    const pageSliceHeightPx = Math.floor(usableHeight * pxPerMm);
-    const totalHeightPx = canvas.height;
+    // Scale canvas image to fit within a single A4 page
+    const canvasAspect = canvas.height / canvas.width;
+    let imgWidth = usableWidth;
+    let imgHeight = usableWidth * canvasAspect;
 
-    let offsetY = 0;
-    let pageIndex = 0;
-
-    while (offsetY < totalHeightPx) {
-      const sliceHeight = Math.min(pageSliceHeightPx, totalHeightPx - offsetY);
-      const pageCanvas = document.createElement('canvas');
-      pageCanvas.width = canvas.width;
-      pageCanvas.height = sliceHeight;
-
-      const ctx = pageCanvas.getContext('2d');
-      if (!ctx) break;
-      ctx.drawImage(
-        canvas,
-        0,
-        offsetY,
-        canvas.width,
-        sliceHeight,
-        0,
-        0,
-        canvas.width,
-        sliceHeight
-      );
-
-      const pageImg = pageCanvas.toDataURL('image/png');
-      const renderedHeightMm = sliceHeight / pxPerMm;
-
-      if (pageIndex > 0) {
-        pdf.addPage();
-      }
-
-      pdf.addImage(pageImg, 'PNG', margin, margin, usableWidth, renderedHeightMm);
-
-      offsetY += sliceHeight;
-      pageIndex += 1;
+    // If taller than usable height, shrink to fit
+    if (imgHeight > usableHeight) {
+      imgHeight = usableHeight;
+      imgWidth = usableHeight / canvasAspect;
     }
 
+    // Center horizontally if narrower than usable width
+    const offsetX = margin + (usableWidth - imgWidth) / 2;
+
+    const pageImg = canvas.toDataURL('image/png');
+    pdf.addImage(pageImg, 'PNG', offsetX, margin, imgWidth, imgHeight);
     pdf.save(`${fileBaseName.replace(/\s+/g, '_')}.pdf`);
   };
 
@@ -226,18 +221,6 @@ const CVTemplatesPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-
-            <select
-              className="filter-select"
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-            >
-              {categories.map(category => (
-                <option key={category} value={category}>
-                  {category === 'all' ? 'Toutes les catégories' : category}
-                </option>
-              ))}
-            </select>
           </div>
 
           {loading ? (
@@ -382,13 +365,13 @@ const CVTemplatesPage = () => {
                   ) : (selectedTemplate.type === 'letter' || selectedTemplate.category === 'Lettre de motivation') ? (
                     <>
                       <label>Nom complet</label>
-                      <input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="Votre nom et prénom" />
+                      <input value={formData.fullName} onChange={(e) => updateFormData({ ...formData, fullName: e.target.value })} placeholder="Votre nom et prénom" />
 
                       <label>Email</label>
-                      <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="votre@email.com" />
+                      <input type="email" value={formData.email} onChange={(e) => updateFormData({ ...formData, email: e.target.value })} placeholder="votre@email.com" />
 
                       <label>Corps de la lettre</label>
-                      <textarea rows={12} value={formData.coverLetter} onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })} placeholder="Rédigez votre lettre de motivation : introduction, présentation de votre profil, motivations, conclusion..." />
+                      <textarea rows={12} value={formData.coverLetter} onChange={(e) => updateFormData({ ...formData, coverLetter: e.target.value })} placeholder="Rédigez votre lettre de motivation : introduction, présentation de votre profil, motivations, conclusion..." />
 
                       <div className="form-actions-preview">
                         <button className="btn-export-pdf" onClick={async () => {
@@ -404,64 +387,64 @@ const CVTemplatesPage = () => {
                   ) : (
                     <>
                       <label>Nom complet</label>
-                      <input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="OLIVIA DAVIES" />
+                      <input value={formData.fullName} onChange={(e) => updateFormData({ ...formData, fullName: e.target.value })} placeholder="OLIVIA DAVIES" />
 
                       <label>Intitulé du poste</label>
-                      <input value={formData.jobTitle} onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })} placeholder="DevOps Project Manager" />
+                      <input value={formData.jobTitle} onChange={(e) => updateFormData({ ...formData, jobTitle: e.target.value })} placeholder="DevOps Project Manager" />
 
                       <label>Téléphone</label>
-                      <input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="07123 456 789" />
+                      <input value={formData.phone} onChange={(e) => updateFormData({ ...formData, phone: e.target.value })} placeholder="07123 456 789" />
 
                       <label>Ville / Code postal</label>
-                      <input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="Liverpool, L9 9ZZ" />
+                      <input value={formData.location} onChange={(e) => updateFormData({ ...formData, location: e.target.value })} placeholder="Liverpool, L9 9ZZ" />
 
                       <label>Email</label>
-                      <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="oliviadavies@gmail.com" />
+                      <input type="email" value={formData.email} onChange={(e) => updateFormData({ ...formData, email: e.target.value })} placeholder="oliviadavies@gmail.com" />
 
                       <label>LinkedIn</label>
-                      <input value={formData.linkedin} onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })} placeholder="linkedin.com/in/olivia-davies" />
+                      <input value={formData.linkedin} onChange={(e) => updateFormData({ ...formData, linkedin: e.target.value })} placeholder="linkedin.com/in/olivia-davies" />
 
                       <label>Professional Experience (résumé)</label>
-                      <textarea rows={4} value={formData.profileSummary} onChange={(e) => setFormData({ ...formData, profileSummary: e.target.value })} placeholder="Dedicated DevOps Project Manager with over 6 years..." />
+                      <textarea rows={4} value={formData.profileSummary} onChange={(e) => updateFormData({ ...formData, profileSummary: e.target.value })} placeholder="Dedicated DevOps Project Manager with over 6 years..." />
 
                       <label>Work Experience 1 - Entreprise & Ville</label>
-                      <input value={formData.workCompany1} onChange={(e) => setFormData({ ...formData, workCompany1: e.target.value })} placeholder="Stockflow, Liverpool" />
+                      <input value={formData.workCompany1} onChange={(e) => updateFormData({ ...formData, workCompany1: e.target.value })} placeholder="Stockflow, Liverpool" />
 
                       <label>Work Experience 1 - Poste</label>
-                      <input value={formData.workRole1} onChange={(e) => setFormData({ ...formData, workRole1: e.target.value })} placeholder="DevOps Project Manager" />
+                      <input value={formData.workRole1} onChange={(e) => updateFormData({ ...formData, workRole1: e.target.value })} placeholder="DevOps Project Manager" />
 
                       <label>Work Experience 1 - Période</label>
-                      <input value={formData.workPeriod1} onChange={(e) => setFormData({ ...formData, workPeriod1: e.target.value })} placeholder="June 20XX – Present" />
+                      <input value={formData.workPeriod1} onChange={(e) => updateFormData({ ...formData, workPeriod1: e.target.value })} placeholder="June 20XX – Present" />
 
                       <label>Work Experience 1 - Missions (une ligne = un point)</label>
-                      <textarea rows={4} value={formData.workBullets1} onChange={(e) => setFormData({ ...formData, workBullets1: e.target.value })} placeholder="Manage 5 teams of 10 developers..." />
+                      <textarea rows={4} value={formData.workBullets1} onChange={(e) => updateFormData({ ...formData, workBullets1: e.target.value })} placeholder="Manage 5 teams of 10 developers..." />
 
                       <label>Work Experience 2 - Entreprise & Ville</label>
-                      <input value={formData.workCompany2} onChange={(e) => setFormData({ ...formData, workCompany2: e.target.value })} placeholder="Hollins Software, Birmingham" />
+                      <input value={formData.workCompany2} onChange={(e) => updateFormData({ ...formData, workCompany2: e.target.value })} placeholder="Hollins Software, Birmingham" />
 
                       <label>Work Experience 2 - Poste</label>
-                      <input value={formData.workRole2} onChange={(e) => setFormData({ ...formData, workRole2: e.target.value })} placeholder="DevOps Engineer" />
+                      <input value={formData.workRole2} onChange={(e) => updateFormData({ ...formData, workRole2: e.target.value })} placeholder="DevOps Engineer" />
 
                       <label>Work Experience 2 - Période</label>
-                      <input value={formData.workPeriod2} onChange={(e) => setFormData({ ...formData, workPeriod2: e.target.value })} placeholder="May 20XX – November 20XX" />
+                      <input value={formData.workPeriod2} onChange={(e) => updateFormData({ ...formData, workPeriod2: e.target.value })} placeholder="May 20XX – November 20XX" />
 
                       <label>Work Experience 2 - Missions (une ligne = un point)</label>
-                      <textarea rows={4} value={formData.workBullets2} onChange={(e) => setFormData({ ...formData, workBullets2: e.target.value })} placeholder="Oversaw application releases..." />
+                      <textarea rows={4} value={formData.workBullets2} onChange={(e) => updateFormData({ ...formData, workBullets2: e.target.value })} placeholder="Oversaw application releases..." />
 
                       <label>Education 1 - Université</label>
-                      <input value={formData.educationSchool1} onChange={(e) => setFormData({ ...formData, educationSchool1: e.target.value })} placeholder="UNIVERSITY OF GREENWICH (20XX–20XX)" />
+                      <input value={formData.educationSchool1} onChange={(e) => updateFormData({ ...formData, educationSchool1: e.target.value })} placeholder="UNIVERSITY OF GREENWICH (20XX–20XX)" />
 
                       <label>Education 1 - Diplôme</label>
-                      <input value={formData.educationDegree1} onChange={(e) => setFormData({ ...formData, educationDegree1: e.target.value })} placeholder="MSc (Hons) Business Information Technology, Pass" />
+                      <input value={formData.educationDegree1} onChange={(e) => updateFormData({ ...formData, educationDegree1: e.target.value })} placeholder="MSc (Hons) Business Information Technology, Pass" />
 
                       <label>Education 2 - Université</label>
-                      <input value={formData.educationSchool2} onChange={(e) => setFormData({ ...formData, educationSchool2: e.target.value })} placeholder="BOURNEMOUTH UNIVERSITY (20XX–20XX)" />
+                      <input value={formData.educationSchool2} onChange={(e) => updateFormData({ ...formData, educationSchool2: e.target.value })} placeholder="BOURNEMOUTH UNIVERSITY (20XX–20XX)" />
 
                       <label>Education 2 - Diplôme</label>
-                      <input value={formData.educationDegree2} onChange={(e) => setFormData({ ...formData, educationDegree2: e.target.value })} placeholder="BSc (Hons) IT Management (2:1)" />
+                      <input value={formData.educationDegree2} onChange={(e) => updateFormData({ ...formData, educationDegree2: e.target.value })} placeholder="BSc (Hons) IT Management (2:1)" />
 
                       <label>Key Skills (une ligne = un point)</label>
-                      <textarea rows={4} value={formData.keySkills} onChange={(e) => setFormData({ ...formData, keySkills: e.target.value })} placeholder="Expert communication and collaboration skills" />
+                      <textarea rows={4} value={formData.keySkills} onChange={(e) => updateFormData({ ...formData, keySkills: e.target.value })} placeholder="Expert communication and collaboration skills" />
 
                       <div className="form-actions-preview">
                         <button className="btn-export-pdf" onClick={async () => {
@@ -493,16 +476,17 @@ const CVTemplatesPage = () => {
                       </div>
                     ) : (
                       <div className="cv-preview-cv">
+                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '5px', background: selectedTemplate.color || '#1e3a5f', borderRadius: '4px 0 0 4px' }} />
                         <header className="ats-header">
                           <h1 className="ats-name">{formData.fullName || 'OLIVIA DAVIES'}</h1>
-                          <p className="ats-role">{formData.jobTitle || 'DevOps Project Manager'}</p>
+                          <p className="ats-role" style={{ color: selectedTemplate.color || '#1e3a5f' }}>{formData.jobTitle || 'DevOps Project Manager'}</p>
                           <p className="ats-contact-line">
                             {formData.phone || '07123 456 789'} <span>•</span> {formData.location || 'Liverpool, L9 9ZZ'} <span>•</span> {formData.email || 'oliviadavies@gmail.com'} <span>•</span> {formData.linkedin || 'linkedin.com/in/olivia-davies'}
                           </p>
                         </header>
 
                         <section className="ats-section">
-                          <div className="ats-divider" />
+                          <div className="ats-divider" style={{ background: selectedTemplate.color || '#1e3a5f' }} />
                           <h2>PROFESSIONAL EXPERIENCE</h2>
                           <p className="ats-summary">
                             {formData.profileSummary || 'Dedicated DevOps Project Manager with over 6 years of expertise in optimising and automating cloud resources. Demonstrated success in designing, managing, and continually enhancing infrastructures to deliver top-tier products. Possesses an in-depth knowledge of cloud computing, Agile methodologies, and SQL. Eager to leverage my project management skills to lead and enhance development operations teams.'}
@@ -510,7 +494,7 @@ const CVTemplatesPage = () => {
                         </section>
 
                         <section className="ats-section">
-                          <div className="ats-divider" />
+                          <div className="ats-divider" style={{ background: selectedTemplate.color || '#1e3a5f' }} />
                           <h2>WORK EXPERIENCE</h2>
 
                           <article className="ats-job">
@@ -539,7 +523,7 @@ const CVTemplatesPage = () => {
                         </section>
 
                         <section className="ats-section">
-                          <div className="ats-divider" />
+                          <div className="ats-divider" style={{ background: selectedTemplate.color || '#1e3a5f' }} />
                           <h2>EDUCATION</h2>
                           <article className="ats-education">
                             <h3>{formData.educationSchool1 || 'UNIVERSITY OF GREENWICH (20XX–20XX)'}</h3>
@@ -556,7 +540,7 @@ const CVTemplatesPage = () => {
                         </section>
 
                         <section className="ats-section">
-                          <div className="ats-divider" />
+                          <div className="ats-divider" style={{ background: selectedTemplate.color || '#1e3a5f' }} />
                           <h2>KEY SKILLS</h2>
                           <ul className="ats-skill-list">
                             {(formData.keySkills || 'Expert communication and collaboration skills\nCloud computing\nUnderstanding of Agile and Scrum methodologies')
@@ -577,14 +561,6 @@ const CVTemplatesPage = () => {
                     <Download size={16} /> Télécharger modèle Word (Vide)
                   </a>
                 )}
-
-                <button
-                  className="btn-use-modal"
-                  style={{ background: `linear-gradient(135deg, ${selectedTemplate.color || '#3b82f6'}, ${selectedTemplate.color || '#3b82f6'}dd)` }}
-                  onClick={() => setIsEditing(true)}
-                >
-                  <Edit size={16} /> Utiliser ce modèle
-                </button>
               </div>
             </div>
           </div>
@@ -1206,20 +1182,18 @@ const CVTemplatesPage = () => {
         }
 
         .btn-download {
-          display: inline-flex;
+          display: flex;
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
           padding: 0.75rem;
-          background: rgba(30, 41, 59, 0.8);
-          border: 1px solid rgba(51, 65, 85, 0.5);
+          background: rgba(51, 65, 85, 0.5);
+          border: 1px solid rgba(51, 65, 85, 0.7);
           border-radius: 0.75rem;
-          color: white;
+          color: #94a3b8;
           font-weight: 600;
           cursor: pointer;
           transition: all 0.2s;
-          text-decoration: none;
-          text-align: center;
         }
 
         .btn-download:hover {
@@ -1262,59 +1236,41 @@ const CVTemplatesPage = () => {
           border-radius: 4px;
           background: #ffffff;
           color: #111827;
-          padding: 1.85rem 1.9rem 2rem;
+          padding: 1.1rem 1.3rem 1.2rem;
           min-height: 520px;
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
           font-family: 'Georgia', 'Times New Roman', serif;
-          font-size: 10.6pt;
-          line-height: 1.45;
+          font-size: 8.5pt;
+          line-height: 1.35;
         }
 
         .cv-preview-paper::before,
         .cv-preview-paper::after {
-          content: '';
-          position: absolute;
-          pointer-events: none;
-          width: 220px;
-          height: 220px;
-          opacity: 0.14;
-          background:
-            repeating-linear-gradient(30deg, transparent 0 22px, #9ca3af 22px 23px),
-            repeating-linear-gradient(-30deg, transparent 0 22px, #9ca3af 22px 23px);
-        }
-
-        .cv-preview-paper::before {
-          top: -78px;
-          right: -56px;
-        }
-
-        .cv-preview-paper::after {
-          bottom: -78px;
-          left: -56px;
+          content: none;
         }
 
         .cv-preview-cv .ats-header {
           position: relative;
           z-index: 1;
           text-align: center;
-          margin-bottom: 0.95rem;
-          padding-bottom: 0.72rem;
-          border-bottom: 1px solid #d6d6d6;
+          margin-bottom: 0.5rem;
+          padding-bottom: 0.45rem;
+          border-bottom: 1.5px solid #d6d6d6;
         }
 
         .cv-preview-cv .ats-name {
           margin: 0;
-          font-size: 2.05rem;
+          font-size: 1.22rem;
           font-weight: 700;
           line-height: 1.1;
           color: #111827;
           text-transform: uppercase;
-          letter-spacing: 0.022em;
+          letter-spacing: 0.04em;
         }
 
         .cv-preview-cv .ats-role {
-          margin: 0.16rem 0 0.38rem;
-          font-size: 1rem;
+          margin: 0.1rem 0 0.2rem;
+          font-size: 0.78rem;
           font-style: italic;
           color: #2f3640;
         }
@@ -1322,7 +1278,7 @@ const CVTemplatesPage = () => {
         .cv-preview-cv .ats-contact-line {
           margin: 0;
           font-family: 'Arial', sans-serif;
-          font-size: 0.8rem;
+          font-size: 0.65rem;
           color: #374151;
         }
 
@@ -1334,51 +1290,52 @@ const CVTemplatesPage = () => {
         .cv-preview-cv .ats-section {
           position: relative;
           z-index: 1;
-          margin-top: 0.92rem;
+          margin-top: 0.5rem;
           padding-top: 0.05rem;
           border-top: 1px solid #e3e4e6;
         }
 
         .cv-preview-cv .ats-divider {
-          width: 42px;
-          height: 4px;
+          width: 28px;
+          height: 3px;
           background: #111827;
-          margin: 0 0 0.36rem;
+          margin: 0 0 0.2rem;
         }
 
         .cv-preview-cv .ats-section h2 {
-          margin: 0 0 0.44rem;
-          font-size: 1.08rem;
+          margin: 0 0 0.28rem;
+          font-size: 0.72rem;
           font-weight: 700;
           text-transform: uppercase;
-          letter-spacing: 0.015em;
+          letter-spacing: 0.08em;
           color: #111827;
         }
 
         .cv-preview-cv .ats-summary {
           margin: 0;
           font-family: 'Arial', sans-serif;
-          font-size: 0.86rem;
-          font-weight: 600;
+          font-size: 0.7rem;
+          font-weight: 400;
           color: #1f2937;
-          text-align: center;
+          text-align: justify;
         }
 
         .cv-preview-cv .ats-job,
         .cv-preview-cv .ats-education {
-          margin-bottom: 1rem;
+          margin-bottom: 0.45rem;
         }
 
         .cv-preview-cv .ats-job h3,
         .cv-preview-cv .ats-education h3 {
           margin: 0;
-          font-size: 0.98rem;
+          font-size: 0.75rem;
           color: #111827;
+          font-weight: 700;
         }
 
         .cv-preview-cv .ats-job-meta {
-          margin: 0.08rem 0 0.33rem;
-          font-size: 0.88rem;
+          margin: 0.04rem 0 0.2rem;
+          font-size: 0.68rem;
           font-style: italic;
           color: #374151;
         }
@@ -1386,18 +1343,19 @@ const CVTemplatesPage = () => {
         .cv-preview-cv .ats-job ul,
         .cv-preview-cv .ats-education ul,
         .cv-preview-cv .ats-skill-list {
-          margin: 0.2rem 0 0 1.1rem;
+          margin: 0.1rem 0 0 1rem;
           padding: 0;
         }
 
         .cv-preview-cv .ats-job li,
         .cv-preview-cv .ats-education li,
         .cv-preview-cv .ats-skill-list li {
-          margin-bottom: 0.16rem;
+          margin-bottom: 0.08rem;
           font-family: 'Arial', sans-serif;
-          font-size: 0.86rem;
+          font-size: 0.68rem;
           color: #1f2937;
           white-space: pre-wrap;
+          line-height: 1.3;
         }
 
         .cv-preview-cv .ats-job li::marker,
@@ -1407,27 +1365,29 @@ const CVTemplatesPage = () => {
         }
 
         .cv-preview-letter .cv-letter-header {
-          margin-bottom: 1.5rem;
+          margin-bottom: 1rem;
         }
 
         .cv-preview-letter .cv-letter-name {
-          font-size: 1.25rem;
+          font-size: 1rem;
           font-weight: 700;
           color: #0f172a;
         }
 
         .cv-preview-letter .cv-letter-contact {
-          font-size: 0.9rem;
+          font-size: 0.72rem;
           color: #475569;
-          margin-top: 0.25rem;
+          margin-top: 0.2rem;
         }
 
         .cv-preview-letter .cv-letter-body {
-          margin-top: 1rem;
+          margin-top: 0.75rem;
         }
 
         .cv-preview-letter .cv-letter-text {
           margin: 0;
+          font-size: 0.75rem;
+          line-height: 1.55;
           text-align: justify;
           white-space: pre-wrap;
           color: #334155;

@@ -23,7 +23,7 @@ class UtilisateurAdmin(BaseUserAdmin):
     
     fieldsets = (
         ('Connexion', {'fields': ('email', 'password')}),
-        ('Informations personnelles', {'fields': ('first_name', 'last_name', 'telephone', 'localisation', 'bio')}),
+        ('Informations personnelles', {'fields': ('first_name', 'last_name', 'telephone', 'user_city', 'bio')}),
         ('Type de compte', {'fields': ('type',)}),
         ('Documents', {'fields': ('cv_pdf',)}),
         ('Permissions', {
@@ -126,7 +126,7 @@ class OffreAdmin(admin.ModelAdmin):
     
     fieldsets = (
         ('Offre', {
-            'fields': ('titre', 'description', 'type')
+            'fields': ('titre', 'description', 'offer_type')
         }),
         ('Compétences requises', {
             'fields': ('competences',)
@@ -141,9 +141,8 @@ class OffreAdmin(admin.ModelAdmin):
     
     def statut_badge(self, obj):
         colors = {
-            'active': '#10b981',
-            'pending': '#f59e0b',
-            'closed': '#ef4444',
+            'Ouvert': '#10b981',
+            'Fermé': '#ef4444',
         }
         color = colors.get(obj.statut, '#64748b')
         return format_html(
@@ -161,11 +160,11 @@ class OffreAdmin(admin.ModelAdmin):
     
     @admin.action(description='Activer les offres sélectionnées')
     def activer_offres(self, request, queryset):
-        queryset.update(statut='active')
+        queryset.update(statut='Ouvert')
     
     @admin.action(description='Fermer les offres sélectionnées')
     def fermer_offres(self, request, queryset):
-        queryset.update(statut='closed')
+        queryset.update(statut='Fermé')
 
 
 # ============================================================================
@@ -187,7 +186,7 @@ class CandidatureAdmin(admin.ModelAdmin):
             'fields': ('offre', 'chercheur', 'statut')
         }),
         ('Message', {
-            'fields': ('lettre_motivation',),
+            'fields': ('message', 'cv', 'cover_letter'),
             'classes': ('collapse',)
         }),
     )

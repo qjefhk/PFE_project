@@ -235,10 +235,6 @@ const UniversitiesPage = () => {
                             {uni.statut}
                           </span>
                         )}
-                        <div className="uni-rating">
-                          <Star size={16} fill="#fbbf24" color="#fbbf24" />
-                          <span>{uni.rating}</span>
-                        </div>
                       </div>
                     </div>
 
@@ -360,15 +356,6 @@ const UniversitiesPage = () => {
                         <div>
                           <strong>Étudiants</strong>
                           <p>{selectedUni.students.toLocaleString()}</p>
-                        </div>
-                      </div>
-                    )}
-                    {selectedUni.programs != null && (
-                      <div className="detail-item">
-                        <Award size={20} />
-                        <div>
-                          <strong>Filières</strong>
-                          <p>{selectedUni.programs}</p>
                         </div>
                       </div>
                     )}

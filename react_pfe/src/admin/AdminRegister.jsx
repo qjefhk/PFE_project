@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { useAuth } from '../hooks/useAuth';
 import './admin.css';
 
 export default function AdminRegister() {
@@ -13,17 +14,20 @@ export default function AdminRegister() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login, logout } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
+    logout();
     try {
       const { data } = await api.post('admin-register/',
         { email, password, prenom, nom, secret, scope },
         { withCredentials: true }
       );
       if (data.detail === 'ok') {
+        await login(email, password);
         navigate('/admin/home');
       }
     } catch (err) {

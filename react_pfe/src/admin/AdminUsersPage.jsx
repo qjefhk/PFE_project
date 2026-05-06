@@ -21,7 +21,7 @@ const AdminUsersPage = () => {
     last_name: '',
     type: 'etudiant',
     telephone: '',
-    localisation: '',
+    user_city: '',
     password: ''
   });
 
@@ -53,7 +53,7 @@ const AdminUsersPage = () => {
   const handleCreate = () => {
     setModalMode('create');
     setSubmitError('');
-    setFormData({ email: '', first_name: '', last_name: '', type: 'etudiant', telephone: '', localisation: '', password: '' });
+    setFormData({ email: '', first_name: '', last_name: '', type: 'etudiant', telephone: '', user_city: '', password: '' });
     setShowModal(true);
   };
 
@@ -67,7 +67,7 @@ const AdminUsersPage = () => {
       last_name: user.last_name || '',
       type: user.type || 'etudiant',
       telephone: user.telephone || '',
-      localisation: user.localisation || '',
+      user_city: user.user_city || '',
       password: ''
     });
     setShowModal(true);
@@ -82,7 +82,7 @@ const AdminUsersPage = () => {
       last_name: formData.last_name,
       type: formData.type,
       telephone: formData.telephone || null,
-      localisation: formData.localisation || null
+      user_city: formData.user_city || ''
     };
     if (formData.password) payload.password = formData.password;
     try {
@@ -238,7 +238,7 @@ const AdminUsersPage = () => {
                     </td>
                     <td><span className="role-badge" style={{ background: `${getRoleBadgeColor(user.type)}20`, color: getRoleBadgeColor(user.type) }}>{getRoleLabel(user.type)}</span></td>
                     <td><div className="info-text">{user.telephone || '-'}</div></td>
-                    <td><div className="info-text">{user.localisation || '-'}</div></td>
+                    <td><div className="info-text">{user.user_city || '-'}</div></td>
                     <td><div className="action-btns">
                       <button className="btn-view" onClick={() => setViewUser(user)} title="Voir détails"><Eye size={16} /></button>
                       <button className="btn-edit" onClick={() => handleEdit(user)}><Edit size={16} />Modifier</button>
@@ -264,7 +264,7 @@ const AdminUsersPage = () => {
                   <div className="form-group"><label>Prénom</label><input type="text" value={formData.first_name} onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} /></div>
                   <div className="form-group"><label>Nom</label><input type="text" value={formData.last_name} onChange={(e) => setFormData({ ...formData, last_name: e.target.value })} /></div>
                   <div className="form-group"><label>Téléphone</label><input type="tel" value={formData.telephone} onChange={(e) => setFormData({ ...formData, telephone: e.target.value })} placeholder="+212 6XX XXX XXX" /></div>
-                  <div className="form-group"><label>Localisation</label><input type="text" value={formData.localisation} onChange={(e) => setFormData({ ...formData, localisation: e.target.value })} placeholder="Ville, Pays" /></div>
+                  <div className="form-group"><label>Localisation</label><input type="text" value={formData.user_city} onChange={(e) => setFormData({ ...formData, user_city: e.target.value })} placeholder="Ville, Pays" /></div>
                   <div className="form-group full-width"><label>{modalMode === 'create' ? 'Mot de passe *' : 'Nouveau mot de passe (laisser vide pour ne pas changer)'}</label><input type="password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} required={modalMode === 'create'} placeholder={modalMode === 'edit' ? '••••••••' : ''} /></div>
                 </div>
                 <div className="form-actions"><button type="button" className="btn-cancel" onClick={() => setShowModal(false)}>Annuler</button><button type="submit" className="btn-save"><Save size={18} />{modalMode === 'create' ? 'Ajouter' : 'Enregistrer'}</button></div>
@@ -318,7 +318,7 @@ const AdminUsersPage = () => {
                   </div>
                   <div className="detail-row">
                     <MapPin size={18} />
-                    <span>{viewUser.localisation || 'Non renseignée'}</span>
+                    <span>{viewUser.user_city || 'Non renseignée'}</span>
                   </div>
                 </div>
 

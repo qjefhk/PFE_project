@@ -10,7 +10,7 @@ export default function AdminAuth() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,6 +22,7 @@ export default function AdminAuth() {
       
       // Check if user is admin
       if (resp.data?.user?.type !== 'admin') {
+        logout();
         setError('Accès réservé aux administrateurs');
         return;
       }

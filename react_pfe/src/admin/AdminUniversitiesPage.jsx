@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { GraduationCap, Trash2, Search, Edit, Plus, MapPin, Calendar, Save, Clock } from 'lucide-react';
+import { GraduationCap, Trash2, Search, Edit, Plus, MapPin, Calendar, Save, Clock, X } from 'lucide-react';
 import api from '../api/axios';
 import './admin.css';
 
@@ -20,6 +20,12 @@ const apiToUi = (u) => ({
   type_bac_cible: u.type_bac_cible || '',
   statut_inscription: u.statut || 'Ouvert'
 });
+
+const normalizeUrl = (value) => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
 
 const AdminUniversitiesPage = () => {
   const [universities, setUniversities] = useState([]);
@@ -54,9 +60,23 @@ const AdminUniversitiesPage = () => {
     console.log('Fetching universities...');
     try {
       setLoading(true);
-      const { data } = await api.get('universites/');
-      console.log('Universities data received:', data);
-      const mappedArr = Array.isArray(data) ? data : (data?.results || []);
+      let url = 'universites/';
+      let allUniversities = [];
+
+      while (url) {
+        const { data } = await api.get(url);
+        console.log('Universities data received:', data);
+
+        const pageUniversities = Array.isArray(data) ? data : (data?.results || []);
+        if (!Array.isArray(pageUniversities)) {
+          break;
+        }
+
+        allUniversities = allUniversities.concat(pageUniversities);
+        url = data?.next || null;
+      }
+
+      const mappedArr = allUniversities;
       setUniversities(mappedArr.map(apiToUi));
     } catch (error) {
       console.error('Error fetching universities:', error);
@@ -118,7 +138,7 @@ const AdminUniversitiesPage = () => {
       ville: formData.villes,
       type_etablissement: formData.type_etablissement || 'Public',
       description: formData.description || '',
-      site_web: formData.site_web || null,
+      site_web: normalizeUrl(formData.site_web),
       seuil: formData.seuils ? parseFloat(formData.seuils) : null,
       date_concours: formData.date_concours || null,
       date_debut_inscription: formData.date_debut_inscription || null,
@@ -325,8 +345,8 @@ const AdminUniversitiesPage = () => {
                   <div className="form-group">
                     <label>Site web</label>
                     <input
-                      type="url"
-                      placeholder="https://www.exemple.ma"
+                      type="text"
+                      placeholder="www.exemple.ma"
                       value={formData.site_web}
                       onChange={(e) => setFormData({ ...formData, site_web: e.target.value })}
                     />

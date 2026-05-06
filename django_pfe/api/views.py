@@ -18,9 +18,62 @@ from .serializers import MyTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 
+# ===========================================
+# UTILITAIRES POUR LES PERMISSIONS ADMIN
+# ===========================================
+
+def is_admin(user):
+    """
+    Vérifie si l'utilisateur est un administrateur.
+    Supporte les utilisateurs Django staff et les utilisateurs avec type='admin'.
+    """
+    if not user or not user.is_authenticated:
+        print(f"DEBUG is_admin: user not authenticated or None: {user}")
+        return False
+
+    is_staff = user.is_staff
+    user_type = getattr(user, 'type', '').lower()
+    result = is_staff or user_type == 'admin'
+
+    print(f"DEBUG is_admin: user={user}, is_staff={is_staff}, type={user_type}, result={result}")
+    return result
+
+
+class IsAdminOrReadOnly(permissions.BasePermission):
+    """
+    Permission personnalisée : lecture pour tous, écriture seulement pour les admins.
+    """
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return is_admin(request.user)
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return is_admin(request.user)
+
+
+class IsAdmin(permissions.BasePermission):
+    """
+    Permission personnalisée : seulement pour les administrateurs.
+    """
+    def has_permission(self, request, view):
+        return is_admin(request.user)
+
+
+# ===========================================
+# VUES UTILISATEUR
+# ===========================================
+
 @api_view(['GET'])
 def get_current_user(request):
     """Return the current authenticated user's data."""
+    print(f"DEBUG get_current_user: request.user = {request.user}")
+    print(f"DEBUG get_current_user: user.is_authenticated = {request.user.is_authenticated}")
+    print(f"DEBUG get_current_user: user.type = {getattr(request.user, 'type', 'NO_TYPE')}")
+    print(f"DEBUG get_current_user: user.is_staff = {getattr(request.user, 'is_staff', 'NO_STAFF')}")
+
     if not request.user.is_authenticated:
         return Response({'detail': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
     serializer = UtilisateurSerializer(request.user)
@@ -87,16 +140,16 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
     serializer_class = UtilisateurSerializer
 
     def get_permissions(self):
-        # Allow admin full access, others can only list/retrieve
+        # Lecture : tous peuvent voir les profils non-admin
+        # Écriture : admin seulement
         if self.action in ('list', 'retrieve'):
             return [permissions.AllowAny()]
-        # For create/update/delete, require authentication
-        return [permissions.IsAuthenticated()]
+        return [IsAdmin()]
 
     def get_queryset(self):
         user = self.request.user
         # Admin can see all users including other admins
-        if user.is_authenticated and (getattr(user, 'type', None) == 'admin' or user.is_staff):
+        if is_admin(user):
             return Utilisateur.objects.all()
         # Non-admin users can only see non-admin users
         qs = Utilisateur.objects.exclude(type='admin')
@@ -104,15 +157,15 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        """Allow admin to create users with any type."""
+        """Créer un utilisateur (réservé aux admins)."""
         serializer.save()
 
     def perform_update(self, serializer):
-        """Allow admin to update any user."""
+        """Modifier un utilisateur (réservé aux admins)."""
         serializer.save()
 
     def perform_destroy(self, instance):
-        """Allow admin to delete any user."""
+        """Supprimer un utilisateur (réservé aux admins)."""
         # Prevent self-deletion
         if self.request.user == instance:
             from rest_framework.exceptions import ValidationError
@@ -122,36 +175,21 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
 class UniversiteViewSet(viewsets.ModelViewSet):
     queryset = Universite.objects.all()
     serializer_class = UniversiteSerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [IsAdminOrReadOnly]  # Lecture pour tous, écriture pour admins
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['pays', 'ville', 'type_etablissement', 'nom']
     search_fields = ['nom', 'ville', 'pays', 'type_etablissement']
 
-    def get_permissions(self):
-        if self.action in ('list', 'retrieve'):
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
-
     def perform_create(self, serializer):
-        user = self.request.user
-        # Admin can always create
-        if getattr(user, 'type', None) != 'admin' and not user.is_staff:
-            from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied('Seuls les administrateurs peuvent ajouter des universités.')
+        """Créer une université (réservé aux admins)."""
         serializer.save()
 
     def perform_update(self, serializer):
-        user = self.request.user
-        if getattr(user, 'type', None) != 'admin' and not user.is_staff:
-            from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied('Seuls les administrateurs peuvent modifier des universités.')
+        """Modifier une université (réservé aux admins)."""
         serializer.save()
 
     def perform_destroy(self, instance):
-        user = self.request.user
-        if getattr(user, 'type', None) != 'admin' and not user.is_staff:
-            from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied('Seuls les administrateurs peuvent supprimer des universités.')
+        """Supprimer une université (réservé aux admins)."""
         instance.delete()
 
 class OffreViewSet(viewsets.ModelViewSet):
@@ -168,7 +206,7 @@ class OffreViewSet(viewsets.ModelViewSet):
         qs = Offre.objects.all()
         user = self.request.user
         # Admin can see all offers
-        if user.is_authenticated and (getattr(user, 'type', None) == 'admin' or user.is_staff):
+        if is_admin(user):
             return qs
         # Recruteur sees only their own offers
         if user.is_authenticated and getattr(user, 'type', None) == 'recruteur':
@@ -177,15 +215,15 @@ class OffreViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        # Admin can create offers
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        # Admin can create offers for any user
+        if is_admin(user):
             offre = serializer.save(recruteur=user)
         elif not user.is_authenticated or getattr(user, 'type', None) != 'recruteur':
             from rest_framework.exceptions import PermissionDenied
             raise PermissionDenied('Only recruteur users can create offers.')
         else:
             offre = serializer.save(recruteur=user)
-        
+
         # Notify all chercheurs about the new offer
         from .models import Notification, Utilisateur
         chercheurs = Utilisateur.objects.filter(type='chercheur')
@@ -244,7 +282,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         # Admin can see all notifications
-        if user.is_authenticated and (getattr(user, 'type', None) == 'admin' or user.is_staff):
+        if is_admin(user):
             return Notification.objects.all().order_by('-date')
         # Regular users see only their own notifications
         return Notification.objects.filter(user=user).order_by('-date')
@@ -252,7 +290,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user
         # Admin can create notifications for any user
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        if is_admin(user):
             serializer.save()
         else:
             serializer.save(user=user)
@@ -266,7 +304,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         """Mark all notifications as read for the current user."""
         user = request.user
         # Admin can mark all as read
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        if is_admin(user):
             count = Notification.objects.filter(is_read=False).update(is_read=True)
         else:
             count = Notification.objects.filter(user=user, is_read=False).update(is_read=True)
@@ -277,7 +315,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         """Delete all notifications for the current user."""
         user = request.user
         # Admin can clear all notifications
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        if is_admin(user):
             count, _ = Notification.objects.all().delete()
         else:
             count, _ = Notification.objects.filter(user=user).delete()
@@ -292,7 +330,7 @@ class CandidatureViewSet(viewsets.ModelViewSet):
         qs = Candidature.objects.all()
         user = self.request.user
         # Admin can see all candidatures
-        if user.is_authenticated and (getattr(user, 'type', None) == 'admin' or user.is_staff):
+        if is_admin(user):
             return qs
         # Chercheur sees only their own candidatures
         if user.is_authenticated and getattr(user, 'type', None) == 'chercheur':
@@ -305,7 +343,7 @@ class CandidatureViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user
         # Admin can create candidatures for any user
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        if is_admin(user):
             candidature = serializer.save()
         elif not user.is_authenticated or getattr(user, 'type', None) != 'chercheur':
             from rest_framework.exceptions import PermissionDenied
@@ -316,7 +354,7 @@ class CandidatureViewSet(viewsets.ModelViewSet):
                 nom=user.last_name,
                 prenom=user.first_name
             )
-        
+
         # Create notification for the recruiter
         from .models import Notification
         offre = candidature.offre
@@ -330,25 +368,25 @@ class CandidatureViewSet(viewsets.ModelViewSet):
         # Get the old status before saving
         instance = self.get_object()
         old_status = instance.statut
-        
+
         # Save the updated candidature
         candidature = serializer.save()
-        
+
         # If status changed, notify the candidate
         if old_status != candidature.statut:
             from .models import Notification
             chercheur = candidature.chercheur
             offre = candidature.offre
-            
+
             status_messages = {
                 'Entretien': f"Votre candidature pour '{offre.titre}' a été sélectionnée pour un entretien.",
                 'Accepté': f"Félicitations! Votre candidature pour '{offre.titre}' a été acceptée.",
                 'Refusé': f"Votre candidature pour '{offre.titre}' n'a pas été retenue.",
                 'En attente': f"Votre candidature pour '{offre.titre}' est en attente de traitement."
             }
-            
+
             message = status_messages.get(candidature.statut, f"Le statut de votre candidature pour '{offre.titre}' a été mis à jour: {candidature.statut}")
-            
+
             if chercheur:
                 Notification.objects.create(
                     user=chercheur,
@@ -372,14 +410,14 @@ class ConseilViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user
         # Admin can create conseils
-        if getattr(user, 'type', None) == 'admin' or user.is_staff:
+        if is_admin(user):
             conseil = serializer.save(auteur=user)
         elif getattr(user, 'type', None) not in ('chercheur', 'recruteur'):
             from rest_framework.exceptions import PermissionDenied
             raise PermissionDenied('Seuls les chercheurs et recruteurs peuvent publier des conseils.')
         else:
             conseil = serializer.save(auteur=user)
-        
+
         # Notify all chercheurs and etudiants about the new advice
         from .models import Notification, Utilisateur
         destinataires = Utilisateur.objects.filter(type__in=['chercheur', 'etudiant'])
@@ -440,6 +478,11 @@ def admin_session_status(request):
     to authenticate either with a session cookie or with a Bearer token.
     """
     user = getattr(request, 'user', None)
+    print(f"DEBUG admin_session_status: request.user = {user}")
+    print(f"DEBUG admin_session_status: user.is_authenticated = {user.is_authenticated if user else 'NO_USER'}")
+    print(f"DEBUG admin_session_status: user.type = {getattr(user, 'type', 'NO_TYPE') if user else 'NO_USER'}")
+    print(f"DEBUG admin_session_status: user.is_staff = {getattr(user, 'is_staff', 'NO_STAFF') if user else 'NO_USER'}")
+
     if user is None or not user.is_authenticated:
         return Response({'authenticated': False}, status=200)
     if not (user.is_staff or getattr(user, 'type', None) == 'admin'):

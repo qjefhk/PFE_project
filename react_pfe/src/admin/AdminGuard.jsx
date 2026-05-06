@@ -12,29 +12,14 @@ export default function AdminGuard({ children }) {
     
     const checkAdmin = async () => {
       try {
-        // First check localStorage for quick admin check
-        const storedUser = localStorage.getItem('user');
         const token = localStorage.getItem('token');
         
         if (!token) {
           if (mounted) navigate('/admin/login');
           return;
         }
-        
-        // If user is stored and is admin, allow access immediately
-        if (storedUser) {
-          const user = JSON.parse(storedUser);
-          if (user.type === 'admin') {
-            if (mounted) {
-              setIsAuthorized(true);
-              setLoading(false);
-            }
-            return;
-          }
-        }
-        
-        // Otherwise verify with backend
-        const { data } = await api.get('admin-status/', { withCredentials: true });
+
+        const { data } = await api.get('admin-status/');
         if (!mounted) return;
         
         if (data.authenticated) {
