@@ -28,17 +28,27 @@ const PostOfferPage = () => {
     setLoading(true);
     
     // Validate required fields
+    if (!formData.titre || !formData.titre.trim()) {
+      setError('Le titre de l\'offre est requis.');
+      setLoading(false);
+      return;
+    }
+    if (!formData.localisation || !formData.localisation.trim()) {
+      setError('La localisation est requise.');
+      setLoading(false);
+      return;
+    }
     if (!formData.description || formData.description.trim() === '') {
-      setError('La description est requise');
+      setError('La description est requise.');
       setLoading(false);
       return;
     }
     
     try {
       const payload = {
-        titre: formData.titre,
+        titre: formData.titre.trim(),
         offer_type: formData.offer_type,
-        localisation: formData.localisation,
+        localisation: formData.localisation.trim(),
         salaire: String(formData.salaire || ''),
         description: formData.description.trim(),
         competences: formData.competences,
@@ -104,8 +114,9 @@ const PostOfferPage = () => {
                 onChange={(e) => setFormData({ ...formData, offer_type: e.target.value })}
                 style={{ background: '#0f172a', border: '1px solid rgba(51, 65, 85, 0.8)', borderRadius: '0.5rem', padding: '0.75rem 1rem', color: 'white', fontSize: '1rem' }}
               >
-                <option value="PhD">Doctorat</option>
-                <option value="PostDoc">Post-Doc</option>
+                <option value="Internship">Stage / PFE</option>
+                <option value="PostDoc">PostDoc</option>
+                <option value="PhD">PhD (Doctorant)</option>
                 <option value="CDI">CDI (Chercheur)</option>
                 <option value="CDD">CDD (Projet)</option>
               </select>

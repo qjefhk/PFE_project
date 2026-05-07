@@ -6,27 +6,37 @@ import api from '../api/axios';
 
 
 // Mappe la réponse API vers le format attendu par l'UI
-const apiToUi = (u) => ({
-  id: u.id,
-  name: u.nom,
-  country: u.pays || 'Maroc',
-  city: u.ville || '',
-  logo: '🎓',
-  rating: u.seuil != null ? Math.min(5, (u.seuil / 20) * 5).toFixed(1) : 4.0,
-  seuil: u.seuil,
-  students: null,
-  programs: u.filieres ? u.filieres.split(/[,;]/).filter(Boolean).length : null,
-  filieres: u.filieres || '',
-  type_bac_cible: u.type_bac_cible || '',
-  description: u.description || '',
-  founded: null,
-  website: u.site_web ? (u.site_web.startsWith('http') ? u.site_web : `https://${u.site_web}`) : '',
-  date_concours: u.date_concours || '',
-  date_debut_inscription: u.date_debut_inscription || '',
-  date_fin_inscription: u.date_fin_inscription || '',
-  statut: u.statut || 'Ouvert',
-  type_etablissement: u.type_etablissement || 'Public'
-});
+const apiToUi = (u) => {
+  const relatedFilieres = Array.isArray(u.filieres_obj) && u.filieres_obj.length
+    ? u.filieres_obj.map((f) => f.name).join(', ')
+    : '';
+
+  const filieresString = relatedFilieres || u.filieres || '';
+
+  return {
+    id: u.id,
+    name: u.nom,
+    country: u.pays || 'Maroc',
+    city: u.ville || '',
+    logo: '🎓',
+    rating: u.seuil != null ? Math.min(5, (u.seuil / 20) * 5).toFixed(1) : 4.0,
+    seuil: u.seuil,
+    students: null,
+    programs: Array.isArray(u.filieres_obj) && u.filieres_obj.length
+      ? u.filieres_obj.length
+      : u.filieres ? u.filieres.split(/[,;]/).filter(Boolean).length : null,
+    filieres: filieresString,
+    type_bac_cible: u.type_bac_cible || '',
+    description: u.description || '',
+    founded: null,
+    website: u.site_web ? (u.site_web.startsWith('http') ? u.site_web : `https://${u.site_web}`) : '',
+    date_concours: u.date_concours || '',
+    date_debut_inscription: u.date_debut_inscription || '',
+    date_fin_inscription: u.date_fin_inscription || '',
+    statut: u.statut || 'Ouvert',
+    type_etablissement: u.type_etablissement || 'Public'
+  };
+};
 
 const UniversitiesPage = () => {
   const [universities, setUniversities] = useState([]);
@@ -154,9 +164,9 @@ const UniversitiesPage = () => {
     <>
       <div className="dashboard-container">
         {/* Main Content */}
-        < main className="content" >
+        <main className="content">
           {/* Page Header */}
-          < div className="page-header" >
+          <div className="page-header">
             <div>
               <h1>Universités</h1>
               <p>Découvrez les meilleures universités pour votre parcours académique</p>
@@ -309,7 +319,7 @@ const UniversitiesPage = () => {
               </div>
             )
           }
-        </main >
+        </main>
 
         {/* Modal Détails Université */}
         {
@@ -447,7 +457,7 @@ const UniversitiesPage = () => {
           </div>
           <p>© 2026 AcademiaConnect. Donnons du pouvoir à la prochaine génération de leaders.</p>
         </footer>
-      </div >
+      </div>
 
       <style>{`
         /* Additional Styles */

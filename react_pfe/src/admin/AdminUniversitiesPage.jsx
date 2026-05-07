@@ -4,22 +4,28 @@ import api from '../api/axios';
 import './admin.css';
 
 // Mappe la réponse API vers le format attendu par l'UI (id_ecole, nom_ecole, villes, etc.)
-const apiToUi = (u) => ({
-  id_ecole: u.id,
-  nom_ecole: u.nom,
-  pays: u.pays || 'Maroc',
-  villes: u.ville || '',
-  type_etablissement: u.type_etablissement || 'Public',
-  description: u.description || '',
-  site_web: u.site_web || '',
-  seuils: u.seuil ?? '',
-  date_concours: u.date_concours || '',
-  date_debut_inscription: u.date_debut_inscription || '',
-  date_fin_inscription: u.date_fin_inscription || '',
-  filieres: u.filieres || '',
-  type_bac_cible: u.type_bac_cible || '',
-  statut_inscription: u.statut || 'Ouvert'
-});
+const apiToUi = (u) => {
+  const relatedFilieres = Array.isArray(u.filieres_obj) && u.filieres_obj.length
+    ? u.filieres_obj.map((f) => f.name).join(', ')
+    : '';
+
+  return {
+    id_ecole: u.id,
+    nom_ecole: u.nom,
+    pays: u.pays || 'Maroc',
+    villes: u.ville || '',
+    type_etablissement: u.type_etablissement || 'Public',
+    description: u.description || '',
+    site_web: u.site_web || '',
+    seuils: u.seuil ?? '',
+    date_concours: u.date_concours || '',
+    date_debut_inscription: u.date_debut_inscription || '',
+    date_fin_inscription: u.date_fin_inscription || '',
+    filieres: relatedFilieres || u.filieres || '',
+    type_bac_cible: u.type_bac_cible || '',
+    statut_inscription: u.statut || 'Ouvert'
+  };
+};
 
 const normalizeUrl = (value) => {
   const trimmed = value.trim();

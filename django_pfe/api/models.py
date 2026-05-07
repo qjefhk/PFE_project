@@ -130,9 +130,23 @@ class Candidature(models.Model):
 
     class Meta:
         unique_together = ('offre', 'chercheur')
+        db_table = 'postule'
 
     def __str__(self):
         return f"{self.chercheur} -> {self.offre}"
+
+
+class Consultation(models.Model):
+    etudiant = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name='consultations')
+    university = models.ForeignKey(Universite, on_delete=models.CASCADE, related_name='consultations')
+    date_consultation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('etudiant', 'university', 'date_consultation')
+        db_table = 'consulte'
+
+    def __str__(self):
+        return f"{self.etudiant.email} consulte {self.university.nom} le {self.date_consultation}"
 
 
 class Favorite(models.Model):

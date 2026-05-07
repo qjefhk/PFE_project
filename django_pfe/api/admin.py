@@ -4,7 +4,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.html import format_html
-from .models import Utilisateur, Universite, Offre, Candidature, Conseil, Filiere, Favorite, Notification
+from .models import Utilisateur, Universite, Offre, Candidature, Consultation, Conseil, Filiere, Favorite, Notification
 
 
 # ============================================================================
@@ -222,6 +222,16 @@ class CandidatureAdmin(admin.ModelAdmin):
     @admin.action(description='Programmer un entretien')
     def programmer_entretien(self, request, queryset):
         queryset.update(statut='Entretien')
+
+
+@admin.register(Consultation)
+class ConsultationAdmin(admin.ModelAdmin):
+    """Administration des consultations d'écoles par étudiants"""
+    list_display = ('etudiant', 'university', 'date_consultation')
+    list_filter = ('date_consultation',)
+    search_fields = ('etudiant__email', 'university__nom')
+    ordering = ('-date_consultation',)
+    list_per_page = 25
 
 
 # ============================================================================

@@ -45,17 +45,20 @@ class UtilisateurSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
 
-class UniversiteSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Universite
-        fields = '__all__'
-
 class FiliereSerializer(serializers.ModelSerializer):
     university_name = serializers.CharField(source='university.nom', read_only=True)
 
     class Meta:
         model = Filiere
         fields = '__all__'
+
+class UniversiteSerializer(serializers.ModelSerializer):
+    filieres_obj = FiliereSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Universite
+        fields = '__all__'
+        # filieres_obj is added automatically as an extra serializer field
 
 
 class FavoriteSerializer(serializers.ModelSerializer):

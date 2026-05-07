@@ -60,10 +60,12 @@ SIMPLE_JWT = {
 
 ROOT_URLCONF = 'backend_pfe.urls'
 
+REACT_BUILD_DIR = os.path.join(BASE_DIR, '../react_pfe/dist')
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, '../react_pfe/dist')],
+        'DIRS': [REACT_BUILD_DIR] if os.path.exists(REACT_BUILD_DIR) else [],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -102,8 +104,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, '../react_pfe/dist'),  # Path to React build
-]
+    REACT_BUILD_DIR,
+] if os.path.exists(REACT_BUILD_DIR) else []
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # CORS & Security
